@@ -31,6 +31,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.EventBusy
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Star
@@ -66,13 +67,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.domain.DailyWageBreakdown
 import com.example.domain.JalaliCalendar
 import com.example.domain.JalaliDate
 import com.example.domain.JalaliYearMonth
 import com.example.domain.ShiftRecord
 import com.example.domain.ShiftStatus
+import com.example.ui.components.ThousandSeparatorVisualTransformation
+import com.example.ui.components.sanitizeMoneyDigits
 import com.example.ui.theme.LocalShiftStatusColors
 import com.example.ui.viewmodel.PayrollUiState
 
@@ -163,7 +168,7 @@ fun CalendarScreen(
                     Icon(
                         imageVector = Icons.Rounded.PersonAdd,
                         contentDescription = null,
-                        tint = statusColors.absentRose,
+                        tint = statusColors.paidLeaveAzure,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -224,7 +229,7 @@ fun CalendarScreen(
                                             onClick = { onSelectDate(breakdown.date) }
                                         )
                                     } else {
-                                        Spacer(modifier = Modifier.weight(1f).aspectRatio(0.92f))
+                                        Spacer(modifier = Modifier.weight(1f).aspectRatio(0.76f))
                                     }
                                 }
                             }
@@ -233,30 +238,61 @@ fun CalendarScreen(
                 }
             }
 
-            // Legend Card
+            // Clear 2x2 Status Legend Card
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "راهنمای رنگ‌ها (برای ثبت یا ویرایش روی هر روز ضربه بزنید)",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = "راهنمای وضعیت‌ها در تقویم (روی هر روز بزنید)",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            LegendDot("حاضر", statusColors.present)
-                            LegendDot("جمعه ۱.۵×", statusColors.fridayGold)
-                            LegendDot("مرخصی(جایگزین)", statusColors.paidLeaveAzure)
-                            LegendDot("غایب", statusColors.absentRose)
+                            LegendStatusTile(
+                                title = "حاضر",
+                                subtitle = "شیفت کامل ثبت شده",
+                                accentColor = statusColors.present,
+                                containerColor = statusColors.presentContainer,
+                                modifier = Modifier.weight(1f)
+                            )
+                            LegendStatusTile(
+                                title = "جمعه ۱.۵×",
+                                subtitle = "اضافه‌کاری روز جمعه",
+                                accentColor = statusColors.fridayGold,
+                                containerColor = statusColors.fridayGoldContainer,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            LegendStatusTile(
+                                title = "مرخصی (جایگزین)",
+                                subtitle = "کسر مبلغ پرستار جایگزین",
+                                accentColor = statusColors.paidLeaveAzure,
+                                containerColor = statusColors.paidLeaveAzureContainer,
+                                modifier = Modifier.weight(1f)
+                            )
+                            LegendStatusTile(
+                                title = "غایب (کسر حقوق)",
+                                subtitle = "فقط کسر مزد همان ۱ روز",
+                                accentColor = statusColors.absentRose,
+                                containerColor = statusColors.absentRoseContainer,
+                                modifier = Modifier.weight(1f)
+                            )
                         }
                     }
                 }
@@ -299,12 +335,15 @@ private fun CalendarDayCell(
     onClick: () -> Unit
 ) {
     val statusColors = LocalShiftStatusColors.current
+    val isSubstituteLeave = breakdown.status == ShiftStatus.UNPAID_LEAVE ||
+        breakdown.status == ShiftStatus.PAID_LEAVE ||
+        breakdown.substituteCost > 0L
 
     val bgColor = when {
         breakdown.isFriday && breakdown.status == ShiftStatus.PRESENT -> statusColors.fridayGoldContainer
         breakdown.status == ShiftStatus.PRESENT -> statusColors.presentContainer
-        breakdown.substituteCost > 0L -> statusColors.paidLeaveAzureContainer
-        breakdown.status == ShiftStatus.ABSENT || breakdown.status == ShiftStatus.UNPAID_LEAVE || breakdown.status == ShiftStatus.PAID_LEAVE -> statusColors.absentRoseContainer
+        breakdown.status == ShiftStatus.ABSENT -> statusColors.absentRoseContainer
+        isSubstituteLeave -> statusColors.paidLeaveAzureContainer
         breakdown.isFriday -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
         else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f)
     }
@@ -312,15 +351,24 @@ private fun CalendarDayCell(
     val textColor = when {
         breakdown.isFriday && breakdown.status == ShiftStatus.PRESENT -> statusColors.fridayGold
         breakdown.status == ShiftStatus.PRESENT -> statusColors.present
-        breakdown.substituteCost > 0L -> statusColors.paidLeaveAzure
-        breakdown.status == ShiftStatus.ABSENT || breakdown.status == ShiftStatus.UNPAID_LEAVE || breakdown.status == ShiftStatus.PAID_LEAVE -> statusColors.absentRose
+        breakdown.status == ShiftStatus.ABSENT -> statusColors.absentRose
+        isSubstituteLeave -> statusColors.paidLeaveAzure
         breakdown.isFriday -> statusColors.fridayGold
         else -> MaterialTheme.colorScheme.onSurface
     }
 
+    val microLabel = when {
+        breakdown.isFriday && breakdown.status == ShiftStatus.PRESENT -> "۱.۵×"
+        breakdown.status == ShiftStatus.PRESENT -> "حاضر"
+        breakdown.status == ShiftStatus.ABSENT -> "غایب"
+        isSubstituteLeave -> if (breakdown.substituteCost > 0L) "جایگزین" else "مرخصی"
+        breakdown.isFriday -> "جمعه"
+        else -> ""
+    }
+
     Box(
         modifier = modifier
-            .aspectRatio(0.88f)
+            .aspectRatio(0.76f)
             .clip(RoundedCornerShape(12.dp))
             .background(bgColor)
             .then(
@@ -337,6 +385,7 @@ private fun CalendarDayCell(
         contentAlignment = Alignment.Center
     ) {
         Column(
+            modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -344,35 +393,56 @@ private fun CalendarDayCell(
                 text = JalaliCalendar.toPersianDigits(breakdown.date.day.toString()),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = if (isToday || breakdown.status != ShiftStatus.OFF) FontWeight.Bold else FontWeight.Medium,
-                color = textColor
+                color = textColor,
+                maxLines = 1
             )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (breakdown.isFriday && breakdown.status == ShiftStatus.PRESENT) {
-                    Icon(
-                        imageVector = Icons.Rounded.Star,
-                        contentDescription = "جمعه کاری",
-                        tint = statusColors.fridayGold,
-                        modifier = Modifier.size(10.dp)
+            if (microLabel.isNotEmpty()) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(1.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (breakdown.isFriday && breakdown.status == ShiftStatus.PRESENT) {
+                        Icon(
+                            imageVector = Icons.Rounded.Star,
+                            contentDescription = "جمعه کاری",
+                            tint = statusColors.fridayGold,
+                            modifier = Modifier.size(9.dp)
+                        )
+                    }
+                    Text(
+                        text = microLabel,
+                        fontSize = 8.5.sp,
+                        lineHeight = 10.sp,
+                        fontWeight = if (breakdown.status != ShiftStatus.OFF) FontWeight.Bold else FontWeight.Normal,
+                        color = if (breakdown.status == ShiftStatus.OFF) textColor.copy(alpha = 0.7f) else textColor,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Clip
                     )
                 }
-                if (breakdown.bonus > 0L) {
-                    Box(
-                        modifier = Modifier
-                            .size(5.dp)
-                            .clip(CircleShape)
-                            .background(statusColors.bonusGreen)
-                    )
-                }
-                if (breakdown.penalty > 0L || breakdown.substituteCost > 0L) {
-                    Box(
-                        modifier = Modifier
-                            .size(5.dp)
-                            .clip(CircleShape)
-                            .background(statusColors.penaltyCoral)
-                    )
+            }
+            if (breakdown.bonus > 0L || breakdown.penalty > 0L) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(top = 1.dp)
+                ) {
+                    if (breakdown.bonus > 0L) {
+                        Box(
+                            modifier = Modifier
+                                .size(5.dp)
+                                .clip(CircleShape)
+                                .background(statusColors.bonusGreen)
+                        )
+                    }
+                    if (breakdown.penalty > 0L) {
+                        Box(
+                            modifier = Modifier
+                                .size(5.dp)
+                                .clip(CircleShape)
+                                .background(statusColors.penaltyCoral)
+                        )
+                    }
                 }
             }
         }
@@ -380,20 +450,48 @@ private fun CalendarDayCell(
 }
 
 @Composable
-private fun LegendDot(label: String, color: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(10.dp)
-                .clip(CircleShape)
-                .background(color)
-        )
-        Spacer(modifier = Modifier.width(5.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+private fun LegendStatusTile(
+    title: String,
+    subtitle: String,
+    accentColor: Color,
+    containerColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = containerColor.copy(alpha = 0.65f),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.28f))
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(10.dp)
+                    .clip(CircleShape)
+                    .background(accentColor)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = accentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
     }
 }
 
@@ -404,11 +502,15 @@ private fun LoggedShiftRowCard(
     onClick: () -> Unit
 ) {
     val statusColors = LocalShiftStatusColors.current
+    val isSubstituteLeave = day.status == ShiftStatus.UNPAID_LEAVE ||
+        day.status == ShiftStatus.PAID_LEAVE ||
+        day.substituteCost > 0L
+
     val badgeColor = when {
         day.isFriday && day.status == ShiftStatus.PRESENT -> statusColors.fridayGold
         day.status == ShiftStatus.PRESENT -> statusColors.present
-        day.substituteCost > 0L -> statusColors.paidLeaveAzure
-        day.status == ShiftStatus.ABSENT || day.status == ShiftStatus.UNPAID_LEAVE || day.status == ShiftStatus.PAID_LEAVE -> statusColors.absentRose
+        day.status == ShiftStatus.ABSENT -> statusColors.absentRose
+        isSubstituteLeave -> statusColors.paidLeaveAzure
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
@@ -433,11 +535,14 @@ private fun LoggedShiftRowCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 val statusDesc = when {
-                    day.isFriday && day.status == ShiftStatus.PRESENT -> "شیفت جمعه (۱.۵ برابر)"
-                    day.substituteCost > 0L -> {
+                    day.isFriday && day.status == ShiftStatus.PRESENT -> "شیفت جمعه • اضافه‌کاری ۱.۵ برابر"
+                    day.status == ShiftStatus.PRESENT -> "حاضر • شیفت کامل"
+                    day.status == ShiftStatus.ABSENT -> "غایب • فقط کسر حقوق همین ۱ روز"
+                    isSubstituteLeave && day.substituteCost > 0L -> {
                         val sub = day.substituteName.ifBlank { "پرستار جایگزین" }
-                        "مرخصی • جایگزین: $sub"
+                        "مرخصی (پرستار جایگزین: $sub)"
                     }
+                    isSubstituteLeave -> "مرخصی • بدون ثبت مبلغ جایگزین"
                     else -> day.status.persianLabel
                 }
                 Text(
@@ -460,15 +565,17 @@ private fun LoggedShiftRowCard(
                     Text(
                         text = JalaliCalendar.formatMoney(-day.deduction, currencyUnit),
                         style = MaterialTheme.typography.labelLarge,
-                        color = statusColors.absentRose
+                        color = badgeColor
                     )
-                    if (day.substituteCost > 0L) {
-                        Text(
-                            text = "کسر هزینه جایگزین",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = statusColors.paidLeaveAzure
-                        )
-                    }
+                    Text(
+                        text = when {
+                            day.status == ShiftStatus.ABSENT -> "کسر مزد ۱ روز"
+                            day.substituteCost > 0L -> "کسر مبلغ جایگزین"
+                            else -> "کسر مزد روزانه"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = badgeColor
+                    )
                 } else if (day.baseOrOvertimePay > 0L) {
                     Text(
                         text = JalaliCalendar.formatMoney(day.baseOrOvertimePay, currencyUnit, showSign = true),
@@ -551,17 +658,21 @@ fun ShiftEditorBottomSheet(
         mutableStateOf(existingRecord?.note ?: "")
     }
 
-    val subCostVal = JalaliCalendar.toEnglishDigits(substituteCostText).filter { it.isDigit() }.toLongOrNull() ?: 0L
-    val bonusVal = JalaliCalendar.toEnglishDigits(bonusText).filter { it.isDigit() }.toLongOrNull() ?: 0L
-    val penaltyVal = JalaliCalendar.toEnglishDigits(penaltyText).filter { it.isDigit() }.toLongOrNull() ?: 0L
-    val isLeaveOrAbsent = selectedStatus == ShiftStatus.UNPAID_LEAVE || selectedStatus == ShiftStatus.ABSENT
+    val moneyTransformation = remember { ThousandSeparatorVisualTransformation() }
+
+    val subCostVal = substituteCostText.toLongOrNull() ?: 0L
+    val bonusVal = bonusText.toLongOrNull() ?: 0L
+    val penaltyVal = penaltyText.toLongOrNull() ?: 0L
+    val isSubstituteLeave = selectedStatus == ShiftStatus.UNPAID_LEAVE
+    val isAbsent = selectedStatus == ShiftStatus.ABSENT
 
     val previewPay = when {
         isFriday && selectedStatus == ShiftStatus.PRESENT -> fridayWage + bonusVal - penaltyVal
-        isFriday && isLeaveOrAbsent -> -subCostVal + bonusVal - penaltyVal
+        isFriday && isSubstituteLeave -> -subCostVal + bonusVal - penaltyVal
         isFriday -> bonusVal - penaltyVal
         selectedStatus == ShiftStatus.PRESENT -> dailyWage + bonusVal - penaltyVal
-        isLeaveOrAbsent -> -(if (subCostVal > 0L) subCostVal else dailyWage) + bonusVal - penaltyVal
+        isSubstituteLeave -> -(if (subCostVal > 0L) subCostVal else dailyWage) + bonusVal - penaltyVal
+        isAbsent -> -dailyWage + bonusVal - penaltyVal
         else -> bonusVal - penaltyVal
     }
 
@@ -588,7 +699,7 @@ fun ShiftEditorBottomSheet(
                     text = if (isFriday) {
                         "جمعه • حضور $caregiverName با نرخ ۱.۵ برابر محاسبه می‌شود"
                     } else {
-                        "روز عادی • مرخصی بدون حقوق است و مبلغ پرستار جایگزین کسر می‌شود"
+                        "روز عادی • مرخصی جایگزین: کسر مبلغ پرستار جایگزین | غایب: فقط کسر مزد همین ۱ روز"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = if (isFriday) statusColors.fridayGold else MaterialTheme.colorScheme.onSurfaceVariant
@@ -613,25 +724,32 @@ fun ShiftEditorBottomSheet(
             ) {
                 availableStatuses.forEach { st ->
                     val label = if (isFriday && st == ShiftStatus.PRESENT) "حاضر جمعه (۱.۵×)" else st.persianLabel
+                    val (chipBg, chipFg) = when {
+                        isFriday && st == ShiftStatus.PRESENT -> statusColors.fridayGoldContainer to statusColors.fridayGold
+                        st == ShiftStatus.PRESENT -> statusColors.presentContainer to statusColors.present
+                        st == ShiftStatus.UNPAID_LEAVE -> statusColors.paidLeaveAzureContainer to statusColors.paidLeaveAzure
+                        st == ShiftStatus.ABSENT -> statusColors.absentRoseContainer to statusColors.absentRose
+                        else -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+                    }
                     FilterChip(
                         selected = selectedStatus == st,
                         onClick = { selectedStatus = st },
                         label = { Text(label, style = MaterialTheme.typography.labelMedium) },
                         modifier = Modifier.testTag("shift_status_${st.name}"),
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            selectedContainerColor = chipBg,
+                            selectedLabelColor = chipFg
                         )
                     )
                 }
             }
 
-            // Substitute Caregiver Payment Prompt whenever Leave or Absent is selected
-            if (isLeaveOrAbsent) {
+            // Substitute Caregiver Payment Prompt ONLY for Leave with Substitute (UNPAID_LEAVE)
+            if (isSubstituteLeave) {
                 Surface(
                     shape = RoundedCornerShape(18.dp),
-                    color = statusColors.absentRoseContainer.copy(alpha = 0.45f),
-                    border = BorderStroke(1.dp, statusColors.absentRose.copy(alpha = 0.35f)),
+                    color = statusColors.paidLeaveAzureContainer.copy(alpha = 0.5f),
+                    border = BorderStroke(1.dp, statusColors.paidLeaveAzure.copy(alpha = 0.35f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -639,22 +757,23 @@ fun ShiftEditorBottomSheet(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "هزینه پرستار جایگزین برای این روز چقدر بود؟",
+                            text = "مبلغ پرداختی به پرستار جایگزین چقدر بود؟",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = statusColors.absentRose
+                            color = statusColors.paidLeaveAzure
                         )
                         Text(
-                            text = "مبلغ وارد شده دقیقاً از صورتحساب نهایی $caregiverName کسر می‌شود. در صورت خالی گذاشتن، نرخ عادی روزانه (${JalaliCalendar.formatMoney(dailyWage, currencyUnit)}) کسر می‌گردد.",
+                            text = "این مبلغ دقیقاً از حقوق نهایی $caregiverName کسر می‌شود. در صورت خالی گذاشتن، مزد عادی همین روز (${JalaliCalendar.formatMoney(dailyWage, currencyUnit)}) کسر می‌گردد.",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         OutlinedTextField(
                             value = substituteCostText,
-                            onValueChange = { substituteCostText = it.filter { ch -> ch.isDigit() || ch in '۰'..'۹' }.take(10) },
+                            onValueChange = { substituteCostText = sanitizeMoneyDigits(it, maxDigits = 10) },
                             label = { Text("مبلغ پرداختی به پرستار جایگزین ($currencyUnit)") },
-                            placeholder = { Text("مثلاً: 1000000") },
+                            placeholder = { Text("مثلاً: ۱,۰۰۰,۰۰۰") },
                             singleLine = true,
+                            visualTransformation = moneyTransformation,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -676,6 +795,42 @@ fun ShiftEditorBottomSheet(
                 }
             }
 
+            // Clear Absence Notice (NO substitute cost input — strictly 1 day's wage deduction)
+            if (isAbsent) {
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = statusColors.absentRoseContainer.copy(alpha = 0.55f),
+                    border = BorderStroke(1.dp, statusColors.absentRose.copy(alpha = 0.35f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Info,
+                            contentDescription = null,
+                            tint = statusColors.absentRose,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = "غایب — فقط کسر حقوق همین ۱ روز",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = statusColors.absentRose
+                            )
+                            Text(
+                                text = "مبلغ جدیدی بابت پرستار جایگزین اضافه نمی‌شود و فقط مزد عادی همین یک روز (${JalaliCalendar.formatMoney(dailyWage, currencyUnit)}) از حقوق $caregiverName کسر می‌گردد.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+
             // Bonus and Penalty inputs
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -683,9 +838,10 @@ fun ShiftEditorBottomSheet(
             ) {
                 OutlinedTextField(
                     value = bonusText,
-                    onValueChange = { bonusText = it.filter { ch -> ch.isDigit() || ch in '۰'..'۹' }.take(10) },
+                    onValueChange = { bonusText = sanitizeMoneyDigits(it, maxDigits = 10) },
                     label = { Text("پاداش ($currencyUnit)") },
                     singleLine = true,
+                    visualTransformation = moneyTransformation,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier
                         .weight(1f)
@@ -694,9 +850,10 @@ fun ShiftEditorBottomSheet(
                 )
                 OutlinedTextField(
                     value = penaltyText,
-                    onValueChange = { penaltyText = it.filter { ch -> ch.isDigit() || ch in '۰'..'۹' }.take(10) },
+                    onValueChange = { penaltyText = sanitizeMoneyDigits(it, maxDigits = 10) },
                     label = { Text("جریمه ($currencyUnit)") },
                     singleLine = true,
+                    visualTransformation = moneyTransformation,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier
                         .weight(1f)
@@ -733,7 +890,11 @@ fun ShiftEditorBottomSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (isLeaveOrAbsent && subCostVal > 0L) "کسر هزینه جایگزین از حقوق:" else "اثر مالی این روز:",
+                        text = when {
+                            isSubstituteLeave && subCostVal > 0L -> "کسر مبلغ پرستار جایگزین:"
+                            isAbsent -> "کسر حقوق ۱ روز غیبت:"
+                            else -> "اثر مالی این روز:"
+                        },
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -741,7 +902,11 @@ fun ShiftEditorBottomSheet(
                         text = JalaliCalendar.formatMoney(previewPay, currencyUnit, showSign = true),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = if (previewPay < 0L) statusColors.absentRose else MaterialTheme.colorScheme.primary
+                        color = if (previewPay < 0L) {
+                            if (isSubstituteLeave) statusColors.paidLeaveAzure else statusColors.absentRose
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        }
                     )
                 }
             }
@@ -772,8 +937,8 @@ fun ShiftEditorBottomSheet(
                             selectedStatus,
                             bonusVal,
                             penaltyVal,
-                            if (isLeaveOrAbsent) subCostVal else 0L,
-                            if (isLeaveOrAbsent) substituteNameText else "",
+                            if (isSubstituteLeave) subCostVal else 0L,
+                            if (isSubstituteLeave) substituteNameText else "",
                             noteText
                         )
                     },
@@ -825,7 +990,8 @@ fun MultiDayLeaveBottomSheet(
     var includeFridays by remember { mutableStateOf(false) }
     var noteText by remember { mutableStateOf("") }
 
-    val enteredAmount = JalaliCalendar.toEnglishDigits(totalCostText).filter { it.isDigit() }.toLongOrNull() ?: 0L
+    val moneyTransformation = remember { ThousandSeparatorVisualTransformation() }
+    val enteredAmount = totalCostText.toLongOrNull() ?: 0L
     val computedTotal = if (inputModePerDay) enteredAmount * dayCount else enteredAmount
     val computedPerDay = if (dayCount > 0) computedTotal / dayCount else 0L
 
@@ -846,7 +1012,7 @@ fun MultiDayLeaveBottomSheet(
                 Icon(
                     imageVector = Icons.Rounded.EventBusy,
                     contentDescription = null,
-                    tint = statusColors.absentRose,
+                    tint = statusColors.paidLeaveAzure,
                     modifier = Modifier.size(26.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -971,7 +1137,7 @@ fun MultiDayLeaveBottomSheet(
 
             OutlinedTextField(
                 value = totalCostText,
-                onValueChange = { totalCostText = it.filter { ch -> ch.isDigit() || ch in '۰'..'۹' }.take(11) },
+                onValueChange = { totalCostText = sanitizeMoneyDigits(it, maxDigits = 11) },
                 label = {
                     Text(
                         if (inputModePerDay) {
@@ -981,8 +1147,9 @@ fun MultiDayLeaveBottomSheet(
                         }
                     )
                 },
-                placeholder = { Text(if (inputModePerDay) "مثلاً: 1000000" else "مثلاً: 3000000") },
+                placeholder = { Text(if (inputModePerDay) "مثلاً: ۱,۰۰۰,۰۰۰" else "مثلاً: ۳,۰۰۰,۰۰۰") },
                 singleLine = true,
+                visualTransformation = moneyTransformation,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1030,7 +1197,7 @@ fun MultiDayLeaveBottomSheet(
             // Deduction Summary Banner
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = statusColors.absentRoseContainer.copy(alpha = 0.6f),
+                color = statusColors.paidLeaveAzureContainer.copy(alpha = 0.6f),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -1049,7 +1216,7 @@ fun MultiDayLeaveBottomSheet(
                             text = JalaliCalendar.formatMoney(-computedTotal, currencyUnit),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = statusColors.absentRose
+                            color = statusColors.paidLeaveAzure
                         )
                     }
                     if (computedTotal > 0L) {

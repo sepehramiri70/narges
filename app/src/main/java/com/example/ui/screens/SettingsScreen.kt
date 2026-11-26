@@ -67,6 +67,8 @@ import com.example.domain.AppThemeStyle
 import com.example.domain.CaregiverSettings
 import com.example.domain.JalaliCalendar
 import com.example.notifications.ReminderScheduler
+import com.example.ui.components.ThousandSeparatorVisualTransformation
+import com.example.ui.components.sanitizeMoneyDigits
 import com.example.ui.theme.LocalShiftStatusColors
 import com.example.ui.theme.themePreviewSwatches
 import com.example.ui.viewmodel.PayrollUiState
@@ -197,15 +199,18 @@ fun SettingsScreen(
                             shape = RoundedCornerShape(14.dp)
                         )
 
+                        val moneyTransformation = remember { ThousandSeparatorVisualTransformation() }
+
                         OutlinedTextField(
                             value = salaryText,
-                            onValueChange = { salaryText = it.filter { c -> c.isDigit() || c in '۰'..'۹' }.take(11) },
+                            onValueChange = { salaryText = sanitizeMoneyDigits(it, maxDigits = 11) },
                             label = { Text("مبلغ کل حقوق ماهانه - شنبه تا پنج‌شنبه ($currencyUnit)") },
                             supportingText = {
-                                val parsed = JalaliCalendar.toEnglishDigits(salaryText).filter { it.isDigit() }.toLongOrNull() ?: 0L
+                                val parsed = salaryText.toLongOrNull() ?: 0L
                                 Text("معادل: ${JalaliCalendar.formatMoney(parsed, currencyUnit)}")
                             },
                             singleLine = true,
+                            visualTransformation = moneyTransformation,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier
                                 .fillMaxWidth()

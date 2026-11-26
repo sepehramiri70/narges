@@ -56,7 +56,7 @@ object SalaryCalculator {
                         deduction = 0L
                         appliedSubCost = 0L
                     }
-                    ShiftStatus.UNPAID_LEAVE, ShiftStatus.ABSENT, ShiftStatus.PAID_LEAVE -> {
+                    ShiftStatus.UNPAID_LEAVE, ShiftStatus.PAID_LEAVE -> {
                         pay = 0L
                         if (subCost > 0L) {
                             leaveWithSubstitute++
@@ -68,7 +68,7 @@ object SalaryCalculator {
                             appliedSubCost = 0L
                         }
                     }
-                    ShiftStatus.OFF -> {
+                    ShiftStatus.ABSENT, ShiftStatus.OFF -> {
                         pay = 0L
                         deduction = 0L
                         appliedSubCost = 0L
@@ -82,9 +82,9 @@ object SalaryCalculator {
                         deduction = 0L
                         appliedSubCost = 0L
                     }
-                    // No paid leave: any leave/absence deducts actual substitute caregiver cost if entered,
-                    // otherwise deducts 1x standard daily wage.
-                    ShiftStatus.UNPAID_LEAVE, ShiftStatus.PAID_LEAVE, ShiftStatus.ABSENT -> {
+                    // Leave with substitute caregiver: deducts the entered substitute caregiver cost,
+                    // or falls back to 1x standard daily wage if left blank.
+                    ShiftStatus.UNPAID_LEAVE, ShiftStatus.PAID_LEAVE -> {
                         pay = 0L
                         if (subCost > 0L) {
                             leaveWithSubstitute++
@@ -97,6 +97,15 @@ object SalaryCalculator {
                             deduction = dailyWageRounded
                             appliedSubCost = 0L
                         }
+                    }
+                    // Absence (deduct from salary): strictly deducts only that 1 day's regular daily wage;
+                    // never adds or deducts any substitute caregiver amount.
+                    ShiftStatus.ABSENT -> {
+                        pay = 0L
+                        absentWithoutSub++
+                        standardAbsenceDays++
+                        deduction = dailyWageRounded
+                        appliedSubCost = 0L
                     }
                     ShiftStatus.OFF -> {
                         unloggedRegular++
@@ -115,7 +124,7 @@ object SalaryCalculator {
                 baseOrOvertimePay = pay,
                 deduction = deduction,
                 substituteCost = appliedSubCost,
-                substituteName = subName,
+                substituteName = if (status == ShiftStatus.ABSENT) "" else subName,
                 bonus = bonus,
                 penalty = penalty,
                 netDayImpact = pay - deduction + bonus - penalty
