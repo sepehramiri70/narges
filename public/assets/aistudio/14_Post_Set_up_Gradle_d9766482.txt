@@ -1,0 +1,15 @@
+﻿2026-11-26T19:42:25.4950743Z Post job cleanup.
+2026-11-26T19:42:25.6717628Z In post-action step
+2026-11-26T19:42:25.6725794Z ##[group]Stopping Gradle daemons
+2026-11-26T19:42:25.6726942Z Stopping Gradle daemons for /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.3.1
+2026-11-26T19:42:25.6736277Z [command]/home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.3.1/bin/gradle --stop
+2026-11-26T19:42:26.1698054Z No Gradle daemons are running.
+2026-11-26T19:42:26.1768681Z ##[endgroup]
+2026-11-26T19:42:26.1769223Z Not performing cache-cleanup due to build failure
+2026-11-26T19:42:26.1769842Z ##[group]Caching Gradle state
+2026-11-26T19:42:26.8097383Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/narges/narges --files-from manifest.txt --use-compress-program zstdmt
+2026-11-26T19:42:27.7278812Z Sent 46407292 of 46407292 (100.0%), 60.7 MBs/sec
+2026-11-26T19:42:27.8171986Z Saved cache entry with key gradle-home-v1|Linux-X64|build-debug-apk[e080f0fdc288b6f0c5023fd4b86f7a10]-23a25b98a2dc36eb9e6ddef18cf07542764c9a16 from /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 1018ms
+2026-11-26T19:42:27.8173727Z ##[endgroup]
+2026-11-26T19:42:27.8175858Z Generating Job Summary
+2026-11-26T19:42:27.8185075Z Completed post-action step
