@@ -1,0 +1,109 @@
+﻿2026-11-26T20:18:21.5126349Z ##[group]Run set +o pipefail
+2026-11-26T20:18:21.5127838Z [36;1mset +o pipefail[0m
+2026-11-26T20:18:21.5129392Z [36;1mSDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"[0m
+2026-11-26T20:18:21.5131236Z [36;1mecho "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"[0m
+2026-11-26T20:18:21.5132809Z [36;1mecho "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"[0m
+2026-11-26T20:18:21.5134556Z [36;1mSDK_MANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"[0m
+2026-11-26T20:18:21.5136137Z [36;1mif [ ! -x "$SDK_MANAGER" ]; then[0m
+2026-11-26T20:18:21.5137730Z [36;1m  SDK_MANAGER="$(command -v sdkmanager || true)"[0m
+2026-11-26T20:18:21.5139083Z [36;1mfi[0m
+2026-11-26T20:18:21.5140086Z [36;1mif [ -n "$SDK_MANAGER" ]; then[0m
+2026-11-26T20:18:21.5141468Z [36;1m  echo "Using Android sdkmanager: $SDK_MANAGER"[0m
+2026-11-26T20:18:21.5143315Z [36;1m  yes | "$SDK_MANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true[0m
+2026-11-26T20:18:21.5145230Z [36;1m  "$SDK_MANAGER" --sdk_root="$SDK_ROOT" --install \[0m
+2026-11-26T20:18:21.5146734Z [36;1m    "platform-tools" \[0m
+2026-11-26T20:18:21.5148098Z [36;1m    "platforms;android-36" \[0m
+2026-11-26T20:18:21.5149392Z [36;1m    "platforms;android-36.1" \[0m
+2026-11-26T20:18:21.5150710Z [36;1m    "build-tools;36.0.0" || true[0m
+2026-11-26T20:18:21.5151935Z [36;1mfi[0m
+2026-11-26T20:18:21.5202706Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-26T20:18:21.5204198Z env:
+2026-11-26T20:18:21.5205517Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-26T20:18:21.5206991Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-26T20:18:21.5208309Z   MAVEN_ARGS: -ntp
+2026-11-26T20:18:21.5209231Z ##[endgroup]
+2026-11-26T20:18:21.5320589Z Using Android sdkmanager: /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager
+2026-11-26T20:18:28.7262701Z yes: standard output: Broken pipe
+2026-11-26T20:18:29.3623201Z Loading package information...                                                  
+2026-11-26T20:18:29.4331674Z Loading local repository...                                                     
+2026-11-26T20:18:29.4332407Z [                                       ] 3% Loading local repository...        
+2026-11-26T20:18:29.4364614Z [                                       ] 3% Fetch remote repository...         
+2026-11-26T20:18:29.6610862Z [=                                      ] 3% Fetch remote repository...         
+2026-11-26T20:18:29.7620697Z [=                                      ] 4% Fetch remote repository...         
+2026-11-26T20:18:29.7939308Z [=                                      ] 5% Fetch remote repository...         
+2026-11-26T20:18:29.8418804Z [==                                     ] 5% Fetch remote repository...         
+2026-11-26T20:18:29.9167705Z [==                                     ] 6% Fetch remote repository...         
+2026-11-26T20:18:29.9856363Z [==                                     ] 7% Fetch remote repository...         
+2026-11-26T20:18:29.9857119Z [==                                     ] 7% Computing updates...               
+2026-11-26T20:18:29.9948496Z [===                                    ] 8% Computing updates...               
+2026-11-26T20:18:30.0167257Z [===                                    ] 10% Computing updates...              
+2026-11-26T20:18:30.3479917Z [===                                    ] 10% Installing Android SDK Platform-To
+2026-11-26T20:18:30.3702096Z [===                                    ] 10% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.3892870Z [====                                   ] 10% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4071292Z [====                                   ] 11% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4215796Z [====                                   ] 12% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4328820Z [=====                                  ] 13% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4398814Z [=====                                  ] 14% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4432155Z [=====                                  ] 15% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4464486Z [======                                 ] 15% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4525385Z [======                                 ] 16% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4593281Z [======                                 ] 17% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4652753Z [=======                                ] 18% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4732876Z [=======                                ] 19% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4749077Z [=======                                ] 20% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4774882Z [========                               ] 20% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4825776Z [========                               ] 21% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4876797Z [========                               ] 22% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4923816Z [=========                              ] 23% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4980101Z [=========                              ] 24% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5003867Z [=========                              ] 25% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5027978Z [==========                             ] 25% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5089508Z [==========                             ] 26% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5137561Z [==========                             ] 27% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5192848Z [===========                            ] 28% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5239715Z [===========                            ] 29% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5262684Z [===========                            ] 30% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5299203Z [============                           ] 30% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5338836Z [============                           ] 31% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5399797Z [============                           ] 32% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5410205Z [============                           ] 33% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.6755818Z [============                           ] 33% Unzipping...                      
+2026-11-26T20:18:30.6768261Z [============                           ] 33% Unzipping... platform-tools/NOTICE
+2026-11-26T20:18:30.6875519Z [=============                          ] 33% Unzipping... platform-tools/NOTICE
+2026-11-26T20:18:30.6896737Z [=============                          ] 33% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.6945528Z [=============                          ] 34% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.6971848Z [=============                          ] 35% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7002343Z [==============                         ] 35% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7051084Z [==============                         ] 36% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7108167Z [==============                         ] 37% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7165271Z [===============                        ] 38% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7228067Z [===============                        ] 39% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7263127Z [===============                        ] 40% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7290110Z [================                       ] 40% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7337916Z [================                       ] 41% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7387158Z [================                       ] 42% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7424816Z [=================                      ] 43% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7486485Z [=================                      ] 44% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7492132Z [=================                      ] 44% Unzipping... platform-tools/etc1to
+2026-11-26T20:18:30.7528179Z [=================                      ] 45% Unzipping... platform-tools/etc1to
+2026-11-26T20:18:30.7554277Z [=================                      ] 45% Unzipping... platform-tools/fastbo
+2026-11-26T20:18:30.7561461Z [==================                     ] 45% Unzipping... platform-tools/fastbo
+2026-11-26T20:18:30.7621872Z [==================                     ] 46% Unzipping... platform-tools/fastbo
+2026-11-26T20:18:30.7677829Z [==================                     ] 47% Unzipping... platform-tools/fastbo
+2026-11-26T20:18:30.7698867Z [===================                    ] 48% Unzipping... platform-tools/fastbo
+2026-11-26T20:18:30.7703694Z [===================                    ] 48% Unzipping... platform-tools/hprof-
+2026-11-26T20:18:30.7742160Z [===================                    ] 48% Unzipping... platform-tools/lib64/
+2026-11-26T20:18:30.7783860Z [===================                    ] 49% Unzipping... platform-tools/lib64/
+2026-11-26T20:18:30.7801153Z [===================                    ] 49% Unzipping... platform-tools/make_f
+2026-11-26T20:18:30.7823364Z [===================                    ] 50% Unzipping... platform-tools/make_f
+2026-11-26T20:18:30.7829863Z [===================                    ] 50% Unzipping... platform-tools/mke2fs
+2026-11-26T20:18:30.7856777Z [====================                   ] 50% Unzipping... platform-tools/mke2fs
+2026-11-26T20:18:30.7884959Z [====================                   ] 51% Unzipping... platform-tools/mke2fs
+2026-11-26T20:18:30.8220747Z [====================                   ] 51% Unzipping... platform-tools/source
+2026-11-26T20:18:30.8249874Z [====================                   ] 51% Unzipping... platform-tools/sqlite
+2026-11-26T20:18:30.8306219Z [====================                   ] 52% Unzipping... platform-tools/sqlite
+2026-11-26T20:18:30.8368713Z [=====================                  ] 53% Unzipping... platform-tools/sqlite
+2026-11-26T20:18:30.8430182Z [=====================                  ] 54% Unzipping... platform-tools/sqlite
+2026-11-26T20:18:30.8549273Z [=====================                  ] 55% Unzipping... platform-tools/sqlite
+2026-11-26T20:18:30.8570884Z [=======================================] 100% Unzipping... platform-tools/sqlit
+2026-11-26T20:18:31.1704212Z 

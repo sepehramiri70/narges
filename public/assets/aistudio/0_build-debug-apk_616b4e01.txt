@@ -1,0 +1,307 @@
+﻿2026-11-26T20:18:18.0300228Z Current runner version: '2.338.2'
+2026-11-26T20:18:18.0320768Z ##[group]Runner Image Provisioner
+2026-11-26T20:18:18.0321484Z Hosted Compute Agent
+2026-11-26T20:18:18.0322055Z Version: 20261111.635
+2026-11-26T20:18:18.0322659Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-26T20:18:18.0323296Z Build Date: 2026-11-11T01:49:01Z
+2026-11-26T20:18:18.0323898Z Worker ID: {1e423c9b-50ea-4f8a-b387-e79cf2615a1e}
+2026-11-26T20:18:18.0324504Z Region: westus2
+2026-11-26T20:18:18.0325088Z Cloud: Azure
+2026-11-26T20:18:18.0325570Z ##[endgroup]
+2026-11-26T20:18:18.0327009Z ##[group]Operating System
+2026-11-26T20:18:18.0327711Z Ubuntu
+2026-11-26T20:18:18.0328186Z 26.04.1
+2026-11-26T20:18:18.0328721Z LTS
+2026-11-26T20:18:18.0329168Z ##[endgroup]
+2026-11-26T20:18:18.0329667Z ##[group]Runner Image
+2026-11-26T20:18:18.0330222Z Image: ubuntu-26.04
+2026-11-26T20:18:18.0330698Z Version: 20261116.202.1
+2026-11-26T20:18:18.0331822Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261116.202/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-26T20:18:18.0333081Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261116.202
+2026-11-26T20:18:18.0333927Z ##[endgroup]
+2026-11-26T20:18:18.0335023Z ##[group]GITHUB_TOKEN Permissions
+2026-11-26T20:18:18.0336773Z Contents: read
+2026-11-26T20:18:18.0337325Z Metadata: read
+2026-11-26T20:18:18.0338045Z Packages: read
+2026-11-26T20:18:18.0338531Z ##[endgroup]
+2026-11-26T20:18:18.0340612Z Secret source: Actions
+2026-11-26T20:18:18.0341503Z Cache mode: write
+2026-11-26T20:18:18.0342179Z Prepare workflow directory
+2026-11-26T20:18:18.0598412Z Prepare all required actions
+2026-11-26T20:18:18.0636629Z Getting action download info
+2026-11-26T20:18:18.5031858Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-11-26T20:18:18.7008760Z Download action repository 'actions/setup-java@v5' (SHA:b6effb05e454b25005698d916606bdc6ffcbf961)
+2026-11-26T20:18:19.0730433Z Download action repository 'gradle/actions@v4' (SHA:ed408507eac070d1f99cc633dbcf757c94c7933a)
+2026-11-26T20:18:20.0483045Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-26T20:18:20.3084376Z Complete job name: build-debug-apk
+2026-11-26T20:18:20.3900081Z ##[group]Run actions/checkout@v4
+2026-11-26T20:18:20.3901212Z with:
+2026-11-26T20:18:20.3901972Z   repository: sepehramiri70/narges
+2026-11-26T20:18:20.3909107Z   token: ***
+2026-11-26T20:18:20.3909862Z   ssh-strict: true
+2026-11-26T20:18:20.3910627Z   ssh-user: git
+2026-11-26T20:18:20.3911402Z   persist-credentials: true
+2026-11-26T20:18:20.3912244Z   clean: true
+2026-11-26T20:18:20.3913031Z   sparse-checkout-cone-mode: true
+2026-11-26T20:18:20.3913951Z   fetch-depth: 1
+2026-11-26T20:18:20.3914701Z   fetch-tags: false
+2026-11-26T20:18:20.3915467Z   show-progress: true
+2026-11-26T20:18:20.3916236Z   lfs: false
+2026-11-26T20:18:20.3916953Z   submodules: false
+2026-11-26T20:18:20.3917830Z   set-safe-directory: true
+2026-11-26T20:18:20.3918741Z   allow-unsafe-pr-checkout: false
+2026-11-26T20:18:20.3919807Z ##[endgroup]
+2026-11-26T20:18:20.7416182Z Syncing repository: sepehramiri70/narges
+2026-11-26T20:18:20.7418937Z ##[group]Getting Git version info
+2026-11-26T20:18:20.7420276Z Working directory is '/home/runner/work/narges/narges'
+2026-11-26T20:18:20.7422050Z [command]/usr/bin/git version
+2026-11-26T20:18:20.7423026Z git version 2.56.1
+2026-11-26T20:18:20.7425985Z ##[endgroup]
+2026-11-26T20:18:20.7431815Z Temporarily overriding HOME='/home/runner/work/_temp/6ca957a7-4b79-488d-807d-16ff907b59f0' before making global git config changes
+2026-11-26T20:18:20.7435221Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-26T20:18:20.7438193Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/narges/narges
+2026-11-26T20:18:20.7441902Z Deleting the contents of '/home/runner/work/narges/narges'
+2026-11-26T20:18:20.7451849Z ##[group]Initializing the repository
+2026-11-26T20:18:20.7456162Z [command]/usr/bin/git init /home/runner/work/narges/narges
+2026-11-26T20:18:20.7568406Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-26T20:18:20.7570360Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-26T20:18:20.7571914Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-26T20:18:20.7573137Z hint: call:
+2026-11-26T20:18:20.7573839Z hint:
+2026-11-26T20:18:20.7574715Z hint: 	git config --global init.defaultBranch <name>
+2026-11-26T20:18:20.7575739Z hint:
+2026-11-26T20:18:20.7576718Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-26T20:18:20.7578619Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-26T20:18:20.7579870Z hint:
+2026-11-26T20:18:20.7580650Z hint: 	git branch -m <name>
+2026-11-26T20:18:20.7581577Z hint:
+2026-11-26T20:18:20.7582796Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-26T20:18:20.7588872Z Initialized empty Git repository in /home/runner/work/narges/narges/.git/
+2026-11-26T20:18:20.7599709Z [command]/usr/bin/git remote add origin https://github.com/sepehramiri70/narges
+2026-11-26T20:18:20.7648936Z ##[endgroup]
+2026-11-26T20:18:20.7650902Z ##[group]Disabling automatic garbage collection
+2026-11-26T20:18:20.7652602Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-26T20:18:20.7682443Z ##[endgroup]
+2026-11-26T20:18:20.7684239Z ##[group]Setting up auth
+2026-11-26T20:18:20.7688449Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-26T20:18:20.7718838Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-26T20:18:20.8122501Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-26T20:18:20.8152240Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-26T20:18:20.8386459Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-26T20:18:20.8416549Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-26T20:18:20.8645209Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-26T20:18:20.8680872Z ##[endgroup]
+2026-11-26T20:18:20.8682832Z ##[group]Fetching the repository
+2026-11-26T20:18:20.8690690Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7cd8e25f030c0e22ad663cb638c8e16afdae072c:refs/remotes/origin/main
+2026-11-26T20:18:21.2607080Z From https://github.com/sepehramiri70/narges
+2026-11-26T20:18:21.2608757Z  * [new ref]         7cd8e25f030c0e22ad663cb638c8e16afdae072c -> origin/main
+2026-11-26T20:18:21.2612361Z ##[endgroup]
+2026-11-26T20:18:21.2613961Z ##[group]Determining the checkout info
+2026-11-26T20:18:21.2615419Z ##[endgroup]
+2026-11-26T20:18:21.2618316Z [command]/usr/bin/git sparse-checkout disable
+2026-11-26T20:18:21.2670801Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-26T20:18:21.2699063Z ##[group]Checking out the ref
+2026-11-26T20:18:21.2702010Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-11-26T20:18:21.2838535Z Switched to a new branch 'main'
+2026-11-26T20:18:21.2843289Z branch 'main' set up to track 'origin/main'.
+2026-11-26T20:18:21.2849266Z ##[endgroup]
+2026-11-26T20:18:21.3167335Z [command]/usr/bin/git log -1 --format=%H
+2026-11-26T20:18:21.3194034Z 7cd8e25f030c0e22ad663cb638c8e16afdae072c
+2026-11-26T20:18:21.3544541Z ##[group]Run actions/setup-java@v5
+2026-11-26T20:18:21.3545411Z with:
+2026-11-26T20:18:21.3546109Z   distribution: temurin
+2026-11-26T20:18:21.3547049Z   java-version: 21
+2026-11-26T20:18:21.3547913Z   java-package: jdk
+2026-11-26T20:18:21.3548649Z   check-latest: false
+2026-11-26T20:18:21.3549400Z   set-default: true
+2026-11-26T20:18:21.3550140Z   verify-signature: false
+2026-11-26T20:18:21.3550907Z   server-id: github
+2026-11-26T20:18:21.3551666Z   server-username: GITHUB_ACTOR
+2026-11-26T20:18:21.3552502Z   server-password: GITHUB_TOKEN
+2026-11-26T20:18:21.3553319Z   overwrite-settings: true
+2026-11-26T20:18:21.3554101Z   job-status: success
+2026-11-26T20:18:21.3560123Z   token: ***
+2026-11-26T20:18:21.3560867Z   show-download-progress: false
+2026-11-26T20:18:21.3561676Z ##[endgroup]
+2026-11-26T20:18:21.4829849Z ##[group]Installed distributions
+2026-11-26T20:18:21.4876597Z Resolved Java 21.0.13+9 from tool-cache
+2026-11-26T20:18:21.4877948Z Setting Java 21.0.13+9 as the default
+2026-11-26T20:18:21.4884950Z Creating toolchains.xml for JDK version 21 from temurin
+2026-11-26T20:18:21.4938554Z Writing to /home/runner/.m2/toolchains.xml
+2026-11-26T20:18:21.4939439Z 
+2026-11-26T20:18:21.4939875Z Java configuration:
+2026-11-26T20:18:21.4940815Z   Distribution: temurin
+2026-11-26T20:18:21.4941656Z   Version: 21.0.13+9
+2026-11-26T20:18:21.4942866Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-26T20:18:21.4943602Z 
+2026-11-26T20:18:21.4944445Z ##[endgroup]
+2026-11-26T20:18:21.4974876Z Creating settings.xml with server-id: github
+2026-11-26T20:18:21.4976538Z Writing to /home/runner/.m2/settings.xml
+2026-11-26T20:18:21.4979636Z Configured MAVEN_ARGS to include -ntp to suppress Maven transfer progress logs. Set 'show-download-progress: true' to keep the download progress output.
+2026-11-26T20:18:21.5126377Z ##[group]Run set +o pipefail
+2026-11-26T20:18:21.5127845Z [36;1mset +o pipefail[0m
+2026-11-26T20:18:21.5129397Z [36;1mSDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"[0m
+2026-11-26T20:18:21.5131241Z [36;1mecho "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"[0m
+2026-11-26T20:18:21.5132822Z [36;1mecho "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"[0m
+2026-11-26T20:18:21.5134561Z [36;1mSDK_MANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"[0m
+2026-11-26T20:18:21.5136143Z [36;1mif [ ! -x "$SDK_MANAGER" ]; then[0m
+2026-11-26T20:18:21.5137738Z [36;1m  SDK_MANAGER="$(command -v sdkmanager || true)"[0m
+2026-11-26T20:18:21.5139088Z [36;1mfi[0m
+2026-11-26T20:18:21.5140091Z [36;1mif [ -n "$SDK_MANAGER" ]; then[0m
+2026-11-26T20:18:21.5141474Z [36;1m  echo "Using Android sdkmanager: $SDK_MANAGER"[0m
+2026-11-26T20:18:21.5143323Z [36;1m  yes | "$SDK_MANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true[0m
+2026-11-26T20:18:21.5145273Z [36;1m  "$SDK_MANAGER" --sdk_root="$SDK_ROOT" --install \[0m
+2026-11-26T20:18:21.5146741Z [36;1m    "platform-tools" \[0m
+2026-11-26T20:18:21.5148108Z [36;1m    "platforms;android-36" \[0m
+2026-11-26T20:18:21.5149413Z [36;1m    "platforms;android-36.1" \[0m
+2026-11-26T20:18:21.5150715Z [36;1m    "build-tools;36.0.0" || true[0m
+2026-11-26T20:18:21.5151941Z [36;1mfi[0m
+2026-11-26T20:18:21.5202742Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-26T20:18:21.5204205Z env:
+2026-11-26T20:18:21.5205522Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-26T20:18:21.5207000Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-26T20:18:21.5208317Z   MAVEN_ARGS: -ntp
+2026-11-26T20:18:21.5209236Z ##[endgroup]
+2026-11-26T20:18:21.5320632Z Using Android sdkmanager: /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager
+2026-11-26T20:18:28.7262771Z yes: standard output: Broken pipe
+2026-11-26T20:18:29.3623320Z Loading package information...                                                  
+2026-11-26T20:18:29.4331743Z Loading local repository...                                                     
+2026-11-26T20:18:29.4332414Z [                                       ] 3% Loading local repository...        
+2026-11-26T20:18:29.4364703Z [                                       ] 3% Fetch remote repository...         
+2026-11-26T20:18:29.6610943Z [=                                      ] 3% Fetch remote repository...         
+2026-11-26T20:18:29.7620781Z [=                                      ] 4% Fetch remote repository...         
+2026-11-26T20:18:29.7939381Z [=                                      ] 5% Fetch remote repository...         
+2026-11-26T20:18:29.8418877Z [==                                     ] 5% Fetch remote repository...         
+2026-11-26T20:18:29.9167788Z [==                                     ] 6% Fetch remote repository...         
+2026-11-26T20:18:29.9856473Z [==                                     ] 7% Fetch remote repository...         
+2026-11-26T20:18:29.9857125Z [==                                     ] 7% Computing updates...               
+2026-11-26T20:18:29.9948531Z [===                                    ] 8% Computing updates...               
+2026-11-26T20:18:30.0167297Z [===                                    ] 10% Computing updates...              
+2026-11-26T20:18:30.3479985Z [===                                    ] 10% Installing Android SDK Platform-To
+2026-11-26T20:18:30.3702201Z [===                                    ] 10% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.3892893Z [====                                   ] 10% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4071318Z [====                                   ] 11% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4215823Z [====                                   ] 12% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4329205Z [=====                                  ] 13% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4398841Z [=====                                  ] 14% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4432173Z [=====                                  ] 15% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4464508Z [======                                 ] 15% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4525402Z [======                                 ] 16% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4593297Z [======                                 ] 17% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4652772Z [=======                                ] 18% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4732905Z [=======                                ] 19% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4749091Z [=======                                ] 20% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4774899Z [========                               ] 20% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4825820Z [========                               ] 21% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4876814Z [========                               ] 22% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4923829Z [=========                              ] 23% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.4980112Z [=========                              ] 24% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5003882Z [=========                              ] 25% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5027999Z [==========                             ] 25% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5089521Z [==========                             ] 26% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5137581Z [==========                             ] 27% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5192867Z [===========                            ] 28% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5239770Z [===========                            ] 29% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5262705Z [===========                            ] 30% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5299229Z [============                           ] 30% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5338850Z [============                           ] 31% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5399812Z [============                           ] 32% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.5410218Z [============                           ] 33% Downloading platform-tools_r37.0.3
+2026-11-26T20:18:30.6755860Z [============                           ] 33% Unzipping...                      
+2026-11-26T20:18:30.6768267Z [============                           ] 33% Unzipping... platform-tools/NOTICE
+2026-11-26T20:18:30.6875533Z [=============                          ] 33% Unzipping... platform-tools/NOTICE
+2026-11-26T20:18:30.6896786Z [=============                          ] 33% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.6945540Z [=============                          ] 34% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.6971863Z [=============                          ] 35% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7002358Z [==============                         ] 35% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7051096Z [==============                         ] 36% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7108181Z [==============                         ] 37% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7165285Z [===============                        ] 38% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7228080Z [===============                        ] 39% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7263142Z [===============                        ] 40% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7290124Z [================                       ] 40% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7338180Z [================                       ] 41% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7387172Z [================                       ] 42% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7424829Z [=================                      ] 43% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7486500Z [=================                      ] 44% Unzipping... platform-tools/adb   
+2026-11-26T20:18:30.7492144Z [=================                      ] 44% Unzipping... platform-tools/etc1to
+2026-11-26T20:18:30.7528194Z [=================                      ] 45% Unzipping... platform-tools/etc1to
+2026-11-26T20:18:30.7554292Z [=================                      ] 45% Unzipping... platform-tools/fastbo
+2026-11-26T20:18:30.7561471Z [==================                     ] 45% Unzipping... platform-tools/fastbo
+2026-11-26T20:18:30.7621889Z [==================                     ] 46% Unzipping... platform-tools/fastbo
+2026-11-26T20:18:30.7677921Z [==================                     ] 47% Unzipping... platform-tools/fastbo
+2026-11-26T20:18:30.7698877Z [===================                    ] 48% Unzipping... platform-tools/fastbo
+2026-11-26T20:18:30.7703710Z [===================                    ] 48% Unzipping... platform-tools/hprof-
+2026-11-26T20:18:30.7742174Z [===================                    ] 48% Unzipping... platform-tools/lib64/
+2026-11-26T20:18:30.7783875Z [===================                    ] 49% Unzipping... platform-tools/lib64/
+2026-11-26T20:18:30.7801166Z [===================                    ] 49% Unzipping... platform-tools/make_f
+2026-11-26T20:18:30.7823380Z [===================                    ] 50% Unzipping... platform-tools/make_f
+2026-11-26T20:18:30.7829874Z [===================                    ] 50% Unzipping... platform-tools/mke2fs
+2026-11-26T20:18:30.7856790Z [====================                   ] 50% Unzipping... platform-tools/mke2fs
+2026-11-26T20:18:30.7885009Z [====================                   ] 51% Unzipping... platform-tools/mke2fs
+2026-11-26T20:18:30.8220795Z [====================                   ] 51% Unzipping... platform-tools/source
+2026-11-26T20:18:30.8249892Z [====================                   ] 51% Unzipping... platform-tools/sqlite
+2026-11-26T20:18:30.8306229Z [====================                   ] 52% Unzipping... platform-tools/sqlite
+2026-11-26T20:18:30.8368728Z [=====================                  ] 53% Unzipping... platform-tools/sqlite
+2026-11-26T20:18:30.8430199Z [=====================                  ] 54% Unzipping... platform-tools/sqlite
+2026-11-26T20:18:30.8549307Z [=====================                  ] 55% Unzipping... platform-tools/sqlite
+2026-11-26T20:18:30.8570904Z [=======================================] 100% Unzipping... platform-tools/sqlit
+2026-11-26T20:18:31.1704264Z 
+2026-11-26T20:18:31.1979981Z ##[group]Run if [ ! -s "***" ]; then
+2026-11-26T20:18:31.1980365Z [36;1mif [ ! -s "***" ]; then[0m
+2026-11-26T20:18:31.1980607Z [36;1m  if [ -n "$GOOGLE_SERVICES_JSON" ]; then[0m
+2026-11-26T20:18:31.1980962Z [36;1m    printf '%s' "$GOOGLE_SERVICES_JSON" > ***[0m
+2026-11-26T20:18:31.1981220Z [36;1m  else[0m
+2026-11-26T20:18:31.1981703Z [36;1m    echo "::error::Missing ***! Please add the GOOGLE_SERVICES_JSON secret in GitHub (Settings -> Secrets and variables -> Actions)."[0m
+2026-11-26T20:18:31.1982147Z [36;1m    exit 1[0m
+2026-11-26T20:18:31.1982339Z [36;1m  fi[0m
+2026-11-26T20:18:31.1982500Z [36;1mfi[0m
+2026-11-26T20:18:31.1982702Z [36;1mls -la ***[0m
+2026-11-26T20:18:31.2012454Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-26T20:18:31.2012733Z env:
+2026-11-26T20:18:31.2012982Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-26T20:18:31.2013402Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-26T20:18:31.2013708Z   MAVEN_ARGS: -ntp
+2026-11-26T20:18:31.2013901Z   ANDROID_HOME: /usr/local/lib/android/sdk
+2026-11-26T20:18:31.2014152Z   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+2026-11-26T20:18:31.2014468Z   GOOGLE_SERVICES_JSON: ***
+2026-11-26T20:18:31.2014667Z ##[endgroup]
+2026-11-26T20:18:31.2094876Z -rw-r--r-- 1 runner runner 24 Nov 26 20:18 ***
+2026-11-26T20:18:31.2146452Z ##[group]Run if [ -s "***" ]; then
+2026-11-26T20:18:31.2146754Z [36;1mif [ -s "***" ]; then[0m
+2026-11-26T20:18:31.2147061Z [36;1m  tr -d ' \t\r\n' < *** | base64 -d > debug.keystore[0m
+2026-11-26T20:18:31.2147365Z [36;1melif [ -n "$DEBUG_KEYSTORE_BASE64" ]; then[0m
+2026-11-26T20:18:31.2147975Z [36;1m  printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d ' \t\r\n' | base64 -d > debug.keystore[0m
+2026-11-26T20:18:31.2148304Z [36;1melse[0m
+2026-11-26T20:18:31.2148874Z [36;1m  echo "::error::Missing ***! Please add the DEBUG_KEYSTORE_BASE64 secret in GitHub (Settings -> Secrets and variables -> Actions) so Google Sign-In works on real phones."[0m
+2026-11-26T20:18:31.2149394Z [36;1m  exit 1[0m
+2026-11-26T20:18:31.2149563Z [36;1mfi[0m
+2026-11-26T20:18:31.2149749Z [36;1mls -la debug.keystore[0m
+2026-11-26T20:18:31.2175383Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-26T20:18:31.2175664Z env:
+2026-11-26T20:18:31.2175961Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-26T20:18:31.2176344Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-26T20:18:31.2176658Z   MAVEN_ARGS: -ntp
+2026-11-26T20:18:31.2176858Z   ANDROID_HOME: /usr/local/lib/android/sdk
+2026-11-26T20:18:31.2177104Z   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+2026-11-26T20:18:31.2177507Z   DEBUG_KEYSTORE_BASE64: ***
+2026-11-26T20:18:31.2177752Z ##[endgroup]
+2026-11-26T20:18:31.2248312Z base64: error: invalid input
+2026-11-26T20:18:31.2261136Z ##[error]Process completed with exit code 1.
+2026-11-26T20:18:31.2400957Z Post job cleanup.
+2026-11-26T20:18:31.3620265Z Post job cleanup.
+2026-11-26T20:18:31.4423172Z [command]/usr/bin/git version
+2026-11-26T20:18:31.4461991Z git version 2.56.1
+2026-11-26T20:18:31.4494346Z Temporarily overriding HOME='/home/runner/work/_temp/87f476bd-c9f5-42ee-a0eb-e0ed4a369eaf' before making global git config changes
+2026-11-26T20:18:31.4495314Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-26T20:18:31.4499664Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/narges/narges
+2026-11-26T20:18:31.4540750Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-26T20:18:31.4576423Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-26T20:18:31.4841687Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-26T20:18:31.4864216Z http.https://github.com/.extraheader
+2026-11-26T20:18:31.4874120Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-26T20:18:31.4905033Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-26T20:18:31.5187973Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-26T20:18:31.5228225Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-26T20:18:31.5630719Z Cleaning up orphan processes
+2026-11-26T20:18:31.5940059Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

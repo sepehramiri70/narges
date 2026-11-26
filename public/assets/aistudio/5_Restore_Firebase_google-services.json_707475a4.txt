@@ -1,0 +1,20 @@
+﻿2026-11-26T20:18:31.1979967Z ##[group]Run if [ ! -s "***" ]; then
+2026-11-26T20:18:31.1980363Z [36;1mif [ ! -s "***" ]; then[0m
+2026-11-26T20:18:31.1980605Z [36;1m  if [ -n "$GOOGLE_SERVICES_JSON" ]; then[0m
+2026-11-26T20:18:31.1980960Z [36;1m    printf '%s' "$GOOGLE_SERVICES_JSON" > ***[0m
+2026-11-26T20:18:31.1981217Z [36;1m  else[0m
+2026-11-26T20:18:31.1981700Z [36;1m    echo "::error::Missing ***! Please add the GOOGLE_SERVICES_JSON secret in GitHub (Settings -> Secrets and variables -> Actions)."[0m
+2026-11-26T20:18:31.1982145Z [36;1m    exit 1[0m
+2026-11-26T20:18:31.1982337Z [36;1m  fi[0m
+2026-11-26T20:18:31.1982499Z [36;1mfi[0m
+2026-11-26T20:18:31.1982700Z [36;1mls -la ***[0m
+2026-11-26T20:18:31.2012448Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-26T20:18:31.2012731Z env:
+2026-11-26T20:18:31.2012979Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-26T20:18:31.2013361Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-26T20:18:31.2013706Z   MAVEN_ARGS: -ntp
+2026-11-26T20:18:31.2013899Z   ANDROID_HOME: /usr/local/lib/android/sdk
+2026-11-26T20:18:31.2014141Z   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+2026-11-26T20:18:31.2014465Z   GOOGLE_SERVICES_JSON: ***
+2026-11-26T20:18:31.2014665Z ##[endgroup]
+2026-11-26T20:18:31.2094860Z -rw-r--r-- 1 runner runner 24 Nov 26 20:18 ***
