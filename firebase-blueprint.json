@@ -1,0 +1,234 @@
+{
+  "entities": {
+    "CaregiverSettings": {
+      "title": "CaregiverSettings",
+      "description": "User payroll configuration, caregiver profile, notification schedule, and theme preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "caregiverName": {
+          "type": "string",
+          "description": "Caregiver display name (defaults to نرگس)."
+        },
+        "monthlyBaseSalary": {
+          "type": "integer",
+          "description": "Monthly base salary covering Saturday to Thursday working days."
+        },
+        "fridayMultiplier": {
+          "type": "number",
+          "description": "Daily wage multiplier for Friday shifts (defaults to 1.5)."
+        },
+        "currencyUnit": {
+          "type": "string",
+          "enum": ["تومان", "ریال"],
+          "description": "Currency display unit."
+        },
+        "paydayDayOfMonth": {
+          "type": "integer",
+          "description": "Jalali day of month (1-30) for automated payday settlement reminders."
+        },
+        "dailyReminderEnabled": {
+          "type": "boolean",
+          "description": "Whether daily shift logging notification is active."
+        },
+        "dailyReminderHour": {
+          "type": "integer",
+          "description": "Hour of day (0-23) for daily shift reminder."
+        },
+        "dailyReminderMinute": {
+          "type": "integer",
+          "description": "Minute of hour (0-59) for daily shift reminder."
+        },
+        "paydayReminderEnabled": {
+          "type": "boolean",
+          "description": "Whether automated payday settlement reminder is active."
+        },
+        "themeStyle": {
+          "type": "string",
+          "enum": [
+            "PERSIAN_TEAL_LIGHT",
+            "PERSIAN_TEAL_DARK",
+            "WARM_SAND_LIGHT",
+            "MIDNIGHT_GOLD_DARK",
+            "EMERALD_SAGE_LIGHT",
+            "AMOLED_NOIR_DARK"
+          ],
+          "description": "Selected app theme preset."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create and update."
+        }
+      },
+      "required": [
+        "userId",
+        "caregiverName",
+        "monthlyBaseSalary",
+        "fridayMultiplier",
+        "currencyUnit",
+        "paydayDayOfMonth",
+        "dailyReminderEnabled",
+        "dailyReminderHour",
+        "dailyReminderMinute",
+        "paydayReminderEnabled",
+        "themeStyle",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ShiftRecord": {
+      "title": "ShiftRecord",
+      "description": "Daily caregiver attendance, leave, Friday overtime, bonus, and penalty record keyed by Jalali date YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Jalali date key formatted as YYYY-MM-DD."
+        },
+        "yearMonth": {
+          "type": "string",
+          "description": "Jalali year and month formatted as YYYY-MM."
+        },
+        "jalaliYear": {
+          "type": "integer",
+          "description": "Jalali year (e.g. 1405)."
+        },
+        "jalaliMonth": {
+          "type": "integer",
+          "description": "Jalali month (1-12)."
+        },
+        "jalaliDay": {
+          "type": "integer",
+          "description": "Jalali day of month (1-31)."
+        },
+        "fridayShift": {
+          "type": "boolean",
+          "description": "True if this Jalali date falls on a Friday."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PRESENT", "ABSENT", "PAID_LEAVE", "UNPAID_LEAVE", "OFF"],
+          "description": "Attendance status for this date."
+        },
+        "bonusAmount": {
+          "type": "integer",
+          "description": "Manual daily bonus amount (>= 0)."
+        },
+        "penaltyAmount": {
+          "type": "integer",
+          "description": "Manual daily penalty deduction amount (>= 0)."
+        },
+        "substituteCost": {
+          "type": "integer",
+          "description": "Actual amount paid to a substitute caregiver on leave/absence days, deducted from primary caregiver salary."
+        },
+        "substituteName": {
+          "type": "string",
+          "description": "Optional name of the substitute caregiver who covered this day."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional note about the shift, leave, bonus, or penalty."
+        },
+        "caregiverName": {
+          "type": "string",
+          "description": "Caregiver name for this shift."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create and update."
+        }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "yearMonth",
+        "jalaliYear",
+        "jalaliMonth",
+        "jalaliDay",
+        "fridayShift",
+        "status",
+        "bonusAmount",
+        "penaltyAmount",
+        "note",
+        "caregiverName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BackupSnapshot": {
+      "title": "BackupSnapshot",
+      "description": "Cloud backup checkpoint recording automatic or manual payroll data backup state.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "label": {
+          "type": "string",
+          "description": "Human-readable Jalali date label of the backup."
+        },
+        "shiftCount": {
+          "type": "integer",
+          "description": "Total number of shift records synced at backup time."
+        },
+        "totalNetPayable": {
+          "type": "integer",
+          "description": "Current month net payable snapshot at backup time."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["AUTO", "MANUAL"],
+          "description": "Whether the backup was triggered automatically or manually."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create."
+        }
+      },
+      "required": [
+        "userId",
+        "label",
+        "shiftCount",
+        "totalNetPayable",
+        "source",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CaregiverSettings" },
+      "description": "Per-user payroll settings profile document (settingId = 'profile')."
+    },
+    "/users/{userId}/shifts/{shiftId}": {
+      "schema": { "$ref": "#/entities/ShiftRecord" },
+      "description": "Per-user daily shift records keyed by Jalali YYYY-MM-DD."
+    },
+    "/users/{userId}/backups/{backupId}": {
+      "schema": { "$ref": "#/entities/BackupSnapshot" },
+      "description": "Per-user automatic and manual cloud backup history checkpoints."
+    }
+  }
+}

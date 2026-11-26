@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">محاسبه حقوق پرستار</string>
+    <string name="nav_home">خلاصه</string>
+    <string name="nav_calendar">تقویم شمسی</string>
+    <string name="nav_reports">گزارش‌ها</string>
+    <string name="nav_settings">تنظیمات</string>
+    <string name="sign_in_title">مدیریت هوشمند حقوق پرستار</string>
+    <string name="sign_in_subtitle">ثبت روزانه شیفت‌ها با تقویم شمسی، محاسبه خودکار اضافه‌کاری جمعه‌ها، نمودارهای دقیق و همگام‌سازی ابری روی تمام دستگاه‌ها</string>
+    <string name="sign_in_google_button">ورود با حساب گوگل</string>
+    <string name="sign_out">خروج از حساب کاربری</string>
+    <string name="daily_reminder_channel_name">یادآوری ثبت شیفت روزانه</string>
+    <string name="daily_reminder_channel_desc">اعلان روزانه برای یادآوری ثبت حضور یا مرخصی پرستار</string>
+    <string name="payday_reminder_channel_name">هشدار تاریخ تسویه حقوق</string>
+    <string name="payday_reminder_channel_desc">یادآوری خودکار تاریخ پرداخت و ثبت حقوق ماهانه</string>
+    <string name="export_excel">خروجی اکسل (XLSX)</string>
+    <string name="export_pdf">اشتراک‌گذاری گزارش PDF</string>
+</resources>

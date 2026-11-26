@@ -1,0 +1,218 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Security Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- Validation Helpers ---
+    function isValidCaregiverSettings(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.caregiverName is string &&
+             data.caregiverName.size() >= 1 && data.caregiverName.size() <= 60 &&
+             data.monthlyBaseSalary is int &&
+             data.monthlyBaseSalary >= 0 && data.monthlyBaseSalary <= 10000000000 &&
+             data.fridayMultiplier is number &&
+             data.fridayMultiplier >= 1.0 && data.fridayMultiplier <= 5.0 &&
+             data.currencyUnit is string &&
+             data.currencyUnit.size() >= 1 && data.currencyUnit.size() <= 20 &&
+             data.currencyUnit in ['تومان', 'ریال'] &&
+             data.paydayDayOfMonth is int &&
+             data.paydayDayOfMonth >= 1 && data.paydayDayOfMonth <= 30 &&
+             data.dailyReminderEnabled is bool &&
+             data.dailyReminderHour is int &&
+             data.dailyReminderHour >= 0 && data.dailyReminderHour <= 23 &&
+             data.dailyReminderMinute is int &&
+             data.dailyReminderMinute >= 0 && data.dailyReminderMinute <= 59 &&
+             data.paydayReminderEnabled is bool &&
+             data.themeStyle is string &&
+             data.themeStyle.size() >= 1 && data.themeStyle.size() <= 40 &&
+             data.themeStyle in [
+               'PERSIAN_TEAL_LIGHT',
+               'PERSIAN_TEAL_DARK',
+               'WARM_SAND_LIGHT',
+               'MIDNIGHT_GOLD_DARK',
+               'EMERALD_SAGE_LIGHT',
+               'AMOLED_NOIR_DARK'
+             ] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidShiftRecord(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.dateKey is string &&
+             data.dateKey.size() == 10 &&
+             data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.yearMonth is string &&
+             data.yearMonth.size() == 7 &&
+             data.yearMonth.matches('^[0-9]{4}-[0-9]{2}$') &&
+             data.jalaliYear is int &&
+             data.jalaliYear >= 1350 && data.jalaliYear <= 1500 &&
+             data.jalaliMonth is int &&
+             data.jalaliMonth >= 1 && data.jalaliMonth <= 12 &&
+             data.jalaliDay is int &&
+             data.jalaliDay >= 1 && data.jalaliDay <= 31 &&
+             data.fridayShift is bool &&
+             data.status is string &&
+             data.status.size() >= 1 && data.status.size() <= 20 &&
+             data.status in ['PRESENT', 'ABSENT', 'PAID_LEAVE', 'UNPAID_LEAVE', 'OFF'] &&
+             data.bonusAmount is int &&
+             data.bonusAmount >= 0 && data.bonusAmount <= 1000000000 &&
+             data.penaltyAmount is int &&
+             data.penaltyAmount >= 0 && data.penaltyAmount <= 1000000000 &&
+             (!('substituteCost' in data) || (data.substituteCost is int && data.substituteCost >= 0 && data.substituteCost <= 1000000000)) &&
+             (!('substituteName' in data) || (data.substituteName is string && data.substituteName.size() <= 60)) &&
+             data.note is string &&
+             data.note.size() <= 300 &&
+             data.caregiverName is string &&
+             data.caregiverName.size() >= 1 && data.caregiverName.size() <= 60 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBackupSnapshot(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.label is string &&
+             data.label.size() >= 1 && data.label.size() <= 80 &&
+             data.shiftCount is int &&
+             data.shiftCount >= 0 && data.shiftCount <= 10000 &&
+             data.totalNetPayable is int &&
+             data.totalNetPayable >= 0 && data.totalNetPayable <= 100000000000 &&
+             data.source is string &&
+             data.source.size() >= 1 && data.source.size() <= 20 &&
+             data.source in ['AUTO', 'MANUAL'] &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId}/settings/{settingId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(settingId) && settingId == 'profile';
+
+      allow create: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       settingId == 'profile' &&
+                       incoming().keys().hasAll([
+                         'userId', 'caregiverName', 'monthlyBaseSalary', 'fridayMultiplier',
+                         'currencyUnit', 'paydayDayOfMonth', 'dailyReminderEnabled',
+                         'dailyReminderHour', 'dailyReminderMinute', 'paydayReminderEnabled',
+                         'themeStyle', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'caregiverName', 'monthlyBaseSalary', 'fridayMultiplier',
+                         'currencyUnit', 'paydayDayOfMonth', 'dailyReminderEnabled',
+                         'dailyReminderHour', 'dailyReminderMinute', 'paydayReminderEnabled',
+                         'themeStyle', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCaregiverSettings(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       settingId == 'profile' &&
+                       isValidCaregiverSettings(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'caregiverName', 'monthlyBaseSalary', 'fridayMultiplier',
+                         'currencyUnit', 'paydayDayOfMonth', 'dailyReminderEnabled',
+                         'dailyReminderHour', 'dailyReminderMinute', 'paydayReminderEnabled',
+                         'themeStyle', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(settingId) && settingId == 'profile';
+    }
+
+    match /users/{userId}/shifts/{shiftId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(shiftId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(shiftId) &&
+                       incoming().dateKey == shiftId &&
+                       incoming().keys().hasAll([
+                         'userId', 'dateKey', 'yearMonth', 'jalaliYear', 'jalaliMonth',
+                         'jalaliDay', 'fridayShift', 'status', 'bonusAmount',
+                         'penaltyAmount', 'note', 'caregiverName', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'dateKey', 'yearMonth', 'jalaliYear', 'jalaliMonth',
+                         'jalaliDay', 'fridayShift', 'status', 'bonusAmount',
+                         'penaltyAmount', 'substituteCost', 'substituteName',
+                         'note', 'caregiverName', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidShiftRecord(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(shiftId) &&
+                       isValidShiftRecord(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().dateKey == existing().dateKey &&
+                       incoming().yearMonth == existing().yearMonth &&
+                       incoming().jalaliYear == existing().jalaliYear &&
+                       incoming().jalaliMonth == existing().jalaliMonth &&
+                       incoming().jalaliDay == existing().jalaliDay &&
+                       incoming().fridayShift == existing().fridayShift &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'status', 'bonusAmount', 'penaltyAmount', 'substituteCost',
+                         'substituteName', 'note', 'caregiverName', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(shiftId);
+    }
+
+    match /users/{userId}/backups/{backupId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(backupId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(backupId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'label', 'shiftCount', 'totalNetPayable', 'source', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'label', 'shiftCount', 'totalNetPayable', 'source', 'createdAt'
+                       ]) &&
+                       isValidBackupSnapshot(incoming());
+
+      // Backup checkpoints are immutable audit entries; allow delete by owner only
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(backupId);
+    }
+  }
+}

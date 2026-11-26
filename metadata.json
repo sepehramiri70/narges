@@ -1,0 +1,6 @@
+{
+  "name": "محاسبه حقوق پرستار",
+  "description": "اپلیکیشن محاسبه حقوق و مدیریت شیفت پرستار با تقویم شمسی، همگام‌سازی ابری، نمودار و گزارش اکسل و PDF",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
