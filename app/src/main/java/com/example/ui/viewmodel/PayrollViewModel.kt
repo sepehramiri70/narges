@@ -8,6 +8,8 @@ import com.example.data.PayrollRepository
 import com.example.domain.AppThemeStyle
 import com.example.domain.BackupSnapshot
 import com.example.domain.CaregiverSettings
+import com.example.domain.FamilyInvite
+import com.example.domain.FamilyMember
 import com.example.domain.JalaliCalendar
 import com.example.domain.JalaliDate
 import com.example.domain.JalaliYearMonth
@@ -16,8 +18,10 @@ import com.example.domain.MonthlyTrendPoint
 import com.example.domain.SalaryCalculator
 import com.example.domain.ShiftRecord
 import com.example.domain.ShiftStatus
+import com.example.domain.WorkspaceLink
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -27,6 +31,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -43,16 +48,38 @@ sealed interface PayrollUiState {
         val allShifts: List<ShiftRecord>,
         val backups: List<BackupSnapshot>,
         val daysUntilPayday: Int,
-        val syncing: Boolean = false
+        val syncing: Boolean = false,
+        val activeOwnerUid: String = "",
+        val sharedWorkspaceActive: Boolean = false,
+        val sharedOwnerName: String = "",
+        val myActiveInviteCode: String? = null,
+        val familyMembers: List<FamilyMember> = emptyList()
     ) : PayrollUiState
 
-    data class Error(val message: String) : PayrollUiState
+    data class Error(
+        val message: String,
+        val canLeaveSharedWorkspace: Boolean = false
+    ) : PayrollUiState
 }
 
+private data class WorkspaceSnapshotBundle(
+    val link: WorkspaceLink,
+    val settings: CaregiverSettings,
+    val shifts: List<ShiftRecord>,
+    val backups: List<BackupSnapshot>
+)
+
+private data class FamilyMetaBundle(
+    val myInvite: FamilyInvite?,
+    val members: List<FamilyMember>
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
 class PayrollViewModel(
     private val repository: PayrollRepository,
     private val localPrefs: LocalPreferences,
     private val currentUserId: String,
+    private val currentUserDisplayName: String,
     private val onSettingsSynced: (CaregiverSettings) -> Unit
 ) : ViewModel() {
 
@@ -61,30 +88,59 @@ class PayrollViewModel(
     val selectedMonth: StateFlow<JalaliYearMonth> = _selectedMonth.asStateFlow()
 
     private val _isMutating = MutableStateFlow(false)
+    private val _retryTrigger = MutableStateFlow(0)
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
     private var autoBackupAttemptedThisSession = false
+    private var lastKnownActiveOwnerUid: String = currentUserId
 
-    private val settingsFlow = repository.observeSettings(currentUserId)
-    private val shiftsFlow = repository.observeAllShifts(currentUserId)
-    private val backupsFlow = repository.observeBackups(currentUserId)
+    private val workspaceBundleFlow = _retryTrigger.flatMapLatest {
+        repository.observeWorkspaceLink(currentUserId).flatMapLatest { link ->
+            val targetOwnerUid = link.activeOwnerUid.ifBlank { currentUserId }
+            lastKnownActiveOwnerUid = targetOwnerUid
+            combine(
+                repository.observeSettings(targetOwnerUid),
+                repository.observeAllShifts(targetOwnerUid),
+                repository.observeBackups(targetOwnerUid)
+            ) { settings, shifts, backups ->
+                WorkspaceSnapshotBundle(
+                    link = link,
+                    settings = settings,
+                    shifts = shifts,
+                    backups = backups
+                )
+            }
+        }
+    }
+
+    private val familyMetaFlow = combine(
+        repository.observeMyActiveInvite(currentUserId).catch { emit(null) },
+        repository.observeFamilyMembers(currentUserId).catch { emit(emptyList()) }
+    ) { myInvite, members ->
+        FamilyMetaBundle(myInvite = myInvite, members = members)
+    }
 
     val uiState: StateFlow<PayrollUiState> = combine(
-        settingsFlow,
-        shiftsFlow,
-        backupsFlow,
+        workspaceBundleFlow,
+        familyMetaFlow,
         _selectedMonth,
         _isMutating
-    ) { settings, shifts, backups, month, mutating ->
+    ) { bundle, familyMeta, month, mutating ->
+        val settings = bundle.settings
+        val shifts = bundle.shifts
+        val backups = bundle.backups
+        val activeOwnerUid = bundle.link.activeOwnerUid.ifBlank { currentUserId }
+        val isShared = activeOwnerUid != currentUserId
+
         onSettingsSynced(settings)
         val summary = SalaryCalculator.calculateMonthlySummary(month, settings, shifts)
         val trend = SalaryCalculator.calculateSixMonthTrend(month, settings, shifts)
         val todayShift = shifts.firstOrNull { it.dateKey == todayDate.dateKey }
         val daysToPayday = JalaliCalendar.daysUntilPayday(todayDate, settings.paydayDayOfMonth)
 
-        maybeTriggerDailyAutoBackup(shifts.size, summary.netPayableSalary)
+        maybeTriggerDailyAutoBackup(activeOwnerUid, shifts.size, summary.netPayableSalary)
 
         PayrollUiState.Ready(
             settings = settings,
@@ -96,7 +152,12 @@ class PayrollViewModel(
             allShifts = shifts,
             backups = backups,
             daysUntilPayday = daysToPayday,
-            syncing = mutating
+            syncing = mutating,
+            activeOwnerUid = activeOwnerUid,
+            sharedWorkspaceActive = isShared,
+            sharedOwnerName = bundle.link.ownerName.ifBlank { "خانواده" },
+            myActiveInviteCode = familyMeta.myInvite?.inviteCode,
+            familyMembers = familyMeta.members
         ) as PayrollUiState
     }
         .catch { error ->
@@ -106,7 +167,18 @@ class PayrollViewModel(
             if (firestoreError == null && error is CancellationException) throw error
             val rootError = firestoreError ?: error
             Log.w(TAG, "Error observing payroll streams", rootError)
-            emit(PayrollUiState.Error(rootError.localizedMessage ?: "خطا در همگام‌سازی ابری داده‌ها"))
+            val wasShared = lastKnownActiveOwnerUid != currentUserId
+            val userMsg = if (wasShared && firestoreError?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                "دسترسی شما به فضای مشترک خانوادگی لغو شده است. می‌توانید به فضای شخصی خودتان برگردید."
+            } else {
+                rootError.localizedMessage ?: "خطا در همگام‌سازی ابری داده‌ها"
+            }
+            emit(
+                PayrollUiState.Error(
+                    message = userMsg,
+                    canLeaveSharedWorkspace = wasShared
+                )
+            )
         }
         .stateIn(
             scope = viewModelScope,
@@ -114,7 +186,12 @@ class PayrollViewModel(
             initialValue = PayrollUiState.Loading
         )
 
-    private fun maybeTriggerDailyAutoBackup(shiftCount: Int, netPayable: Long) {
+    private fun activeWorkspaceOwnerUid(): String {
+        val ready = uiState.value as? PayrollUiState.Ready
+        return ready?.activeOwnerUid?.ifBlank { currentUserId } ?: lastKnownActiveOwnerUid
+    }
+
+    private fun maybeTriggerDailyAutoBackup(workspaceOwnerUid: String, shiftCount: Int, netPayable: Long) {
         if (autoBackupAttemptedThisSession || shiftCount == 0) return
         val lastBackupKey = localPrefs.getLastAutoBackupDateKey()
         if (lastBackupKey == todayDate.dateKey) {
@@ -128,7 +205,7 @@ class PayrollViewModel(
         val label = "پشتیبان خودکار ${todayDate.formatPersianShort()} ساعت $timeText"
         viewModelScope.launch {
             repository.createBackupSnapshot(
-                userId = currentUserId,
+                workspaceOwnerUid = workspaceOwnerUid,
                 label = label,
                 shiftCount = shiftCount,
                 totalNetPayable = netPayable,
@@ -177,6 +254,7 @@ class PayrollViewModel(
         note: String
     ) {
         val ready = uiState.value as? PayrollUiState.Ready ?: return
+        val targetOwnerUid = activeWorkspaceOwnerUid()
         val isFri = JalaliCalendar.isFriday(date)
         val effectiveSubCost = if (status == ShiftStatus.UNPAID_LEAVE || status == ShiftStatus.ABSENT) {
             substituteCost.coerceAtLeast(0L)
@@ -188,7 +266,7 @@ class PayrollViewModel(
         viewModelScope.launch {
             _isMutating.value = true
             val result = repository.upsertShift(
-                userId = currentUserId,
+                workspaceOwnerUid = targetOwnerUid,
                 date = date,
                 fridayShift = isFri,
                 status = status,
@@ -225,12 +303,12 @@ class PayrollViewModel(
         note: String
     ) {
         val ready = uiState.value as? PayrollUiState.Ready ?: return
+        val targetOwnerUid = activeWorkspaceOwnerUid()
         val month = ready.selectedMonth
         val maxDays = JalaliCalendar.daysInMonth(month.year, month.month)
         val clampedStart = startDay.coerceIn(1, maxDays)
         val targetCount = dayCount.coerceIn(1, 31)
 
-        // Collect target dates starting from startDay within the month (and rolling into next month if needed)
         val dates = mutableListOf<JalaliDate>()
         var curYear = month.year
         var curMonth = month.month
@@ -269,7 +347,7 @@ class PayrollViewModel(
             dates.forEachIndexed { idx, d ->
                 val dayCost = perDay + if (idx == 0) remainder else 0L
                 val res = repository.upsertShift(
-                    userId = currentUserId,
+                    workspaceOwnerUid = targetOwnerUid,
                     date = d,
                     fridayShift = JalaliCalendar.isFriday(d),
                     status = ShiftStatus.UNPAID_LEAVE,
@@ -294,9 +372,10 @@ class PayrollViewModel(
     }
 
     fun deleteShift(date: JalaliDate) {
+        val targetOwnerUid = activeWorkspaceOwnerUid()
         viewModelScope.launch {
             _isMutating.value = true
-            val result = repository.deleteShift(currentUserId, date.dateKey)
+            val result = repository.deleteShift(targetOwnerUid, date.dateKey)
             _isMutating.value = false
             result.fold(
                 onSuccess = { _messages.tryEmit("ثبت روز ${date.formatPersianShort()} پاک شد.") },
@@ -306,9 +385,10 @@ class PayrollViewModel(
     }
 
     fun updateSettings(updated: CaregiverSettings) {
+        val targetOwnerUid = activeWorkspaceOwnerUid()
         viewModelScope.launch {
             _isMutating.value = true
-            val result = repository.saveSettings(currentUserId, updated)
+            val result = repository.saveSettings(targetOwnerUid, updated)
             _isMutating.value = false
             result.fold(
                 onSuccess = {
@@ -330,13 +410,14 @@ class PayrollViewModel(
 
     fun createManualBackup() {
         val ready = uiState.value as? PayrollUiState.Ready ?: return
+        val targetOwnerUid = activeWorkspaceOwnerUid()
         val cal = Calendar.getInstance()
         val timeText = JalaliCalendar.formatTime(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
         val label = "پشتیبان دستی ${todayDate.formatPersianShort()} ساعت $timeText"
         viewModelScope.launch {
             _isMutating.value = true
             val result = repository.createBackupSnapshot(
-                userId = currentUserId,
+                workspaceOwnerUid = targetOwnerUid,
                 label = label,
                 shiftCount = ready.allShifts.size,
                 totalNetPayable = ready.summary.netPayableSalary,
@@ -346,6 +427,93 @@ class PayrollViewModel(
             result.fold(
                 onSuccess = { _messages.tryEmit("نسخه پشتیبان ابری با موفقیت ثبت شد.") },
                 onFailure = { _messages.tryEmit("خطا در ایجاد پشتیبان ابری.") }
+            )
+        }
+    }
+
+    // --- Family Sharing Actions ---
+
+    fun createOrRotateInviteCode() {
+        viewModelScope.launch {
+            _isMutating.value = true
+            val result = repository.createOrRotateInviteCode(
+                currentUserId = currentUserId,
+                ownerName = currentUserDisplayName
+            )
+            _isMutating.value = false
+            result.fold(
+                onSuccess = { code ->
+                    _messages.tryEmit("کد دعوت خانوادگی ساخته شد: $code")
+                },
+                onFailure = {
+                    _messages.tryEmit("خطا در ساخت کد دعوت. لطفاً دوباره تلاش کنید.")
+                }
+            )
+        }
+    }
+
+    fun disableInviteCode(code: String) {
+        viewModelScope.launch {
+            _isMutating.value = true
+            val result = repository.deactivateInviteCode(currentUserId, code)
+            _isMutating.value = false
+            result.fold(
+                onSuccess = { _messages.tryEmit("کد دعوت غیرفعال شد.") },
+                onFailure = { _messages.tryEmit("خطا در غیرفعال کردن کد دعوت.") }
+            )
+        }
+    }
+
+    fun joinFamilyWorkspace(rawCode: String) {
+        viewModelScope.launch {
+            _isMutating.value = true
+            val result = repository.joinFamilyByCode(
+                currentUserId = currentUserId,
+                memberName = currentUserDisplayName,
+                rawCode = rawCode
+            )
+            _isMutating.value = false
+            result.fold(
+                onSuccess = { ownerName ->
+                    _messages.tryEmit("با موفقیت به فضای خانوادگی «$ownerName» متصل شدید!")
+                },
+                onFailure = { err ->
+                    _messages.tryEmit(err.message ?: "خطا در اتصال با کد دعوت.")
+                }
+            )
+        }
+    }
+
+    fun leaveSharedWorkspace() {
+        val currentOwner = lastKnownActiveOwnerUid
+        viewModelScope.launch {
+            _isMutating.value = true
+            val result = repository.leaveSharedWorkspace(
+                currentUserId = currentUserId,
+                currentActiveOwnerUid = currentOwner
+            )
+            _isMutating.value = false
+            result.fold(
+                onSuccess = {
+                    lastKnownActiveOwnerUid = currentUserId
+                    _retryTrigger.value += 1
+                    _messages.tryEmit("به فضای شخصی خودتان برگشتید.")
+                },
+                onFailure = {
+                    _messages.tryEmit("خطا در خروج از فضای مشترک.")
+                }
+            )
+        }
+    }
+
+    fun removeFamilyMember(memberUid: String, memberName: String) {
+        viewModelScope.launch {
+            _isMutating.value = true
+            val result = repository.removeFamilyMember(currentUserId, memberUid)
+            _isMutating.value = false
+            result.fold(
+                onSuccess = { _messages.tryEmit("دسترسی «$memberName» لغو شد.") },
+                onFailure = { _messages.tryEmit("خطا در حذف عضو خانواده.") }
             )
         }
     }

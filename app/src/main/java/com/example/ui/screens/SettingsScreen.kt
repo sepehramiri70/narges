@@ -79,6 +79,11 @@ fun SettingsScreen(
     onSaveSettings: (CaregiverSettings) -> Unit,
     onSelectTheme: (AppThemeStyle) -> Unit,
     onCreateBackup: () -> Unit,
+    onCreateOrRotateInvite: () -> Unit,
+    onDisableInvite: (String) -> Unit,
+    onJoinFamilyByCode: (String) -> Unit,
+    onLeaveSharedWorkspace: () -> Unit,
+    onRemoveFamilyMember: (memberUid: String, memberName: String) -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onSignOut: () -> Unit,
     onMessage: (String) -> Unit
@@ -139,9 +144,26 @@ fun SettingsScreen(
         ) {
             item {
                 Text(
-                    text = "تنظیمات حقوق، هشدارها و ابر",
+                    text = "تنظیمات حقوق، خانواده و ابر",
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onBackground
+                )
+            }
+
+            // Family Workspace Sharing Card (Separate Google Accounts)
+            item {
+                FamilySharingCard(
+                    sharedWorkspaceActive = state.sharedWorkspaceActive,
+                    sharedOwnerName = state.sharedOwnerName,
+                    myActiveInviteCode = state.myActiveInviteCode,
+                    familyMembers = state.familyMembers,
+                    isBusy = state.syncing,
+                    onCreateOrRotateInvite = onCreateOrRotateInvite,
+                    onDisableInvite = onDisableInvite,
+                    onJoinByCode = onJoinFamilyByCode,
+                    onLeaveSharedWorkspace = onLeaveSharedWorkspace,
+                    onRemoveFamilyMember = onRemoveFamilyMember,
+                    onMessage = onMessage
                 )
             }
 

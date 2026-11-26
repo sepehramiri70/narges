@@ -272,3 +272,109 @@ test("Owner backups: create, list, delete succeed; updates and cross-user access
   await assertFails(bobDb.collection(`users/${ALICE_UID}/backups`).get());
   await assertSucceeds(aliceDb.doc(`users/${ALICE_UID}/backups/backup_1`).delete());
 });
+
+test("Family sharing: invite code join, shared shifts/settings, outsider denial, and instant revocation", async () => {
+  const CHARLIE_UID = "charlie_outsider_789";
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const charlieDb = testEnv.authenticatedContext(CHARLIE_UID).firestore();
+  const now = new Date(Date.now() - 5000);
+  const INVITE_CODE = "A7K9M2P4";
+
+  // Alice creates her payroll settings & an initial shift
+  await assertSucceeds(
+    aliceDb.doc(`users/${ALICE_UID}/settings/profile`).set(makeSettings(ALICE_UID, now))
+  );
+  await assertSucceeds(
+    aliceDb
+      .doc(`users/${ALICE_UID}/shifts/1405-09-10`)
+      .set(makeShift(ALICE_UID, "1405-09-10", "1405-09", 1405, 9, 10, false, "PRESENT", now))
+  );
+
+  // Alice creates an 8-char family invite code
+  await assertSucceeds(
+    aliceDb.doc(`familyInvites/${INVITE_CODE}`).set({
+      ownerUid: ALICE_UID,
+      ownerName: "سپهر",
+      inviteCode: INVITE_CODE,
+      active: true,
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  // Unscoped list on familyInvites fails; owner-scoped query succeeds
+  await assertFails(bobDb.collection("familyInvites").get());
+  await assertSucceeds(
+    aliceDb.collection("familyInvites").where("ownerUid", "==", ALICE_UID).get()
+  );
+
+  // Bob cannot join with a bogus invite code
+  await assertFails(
+    bobDb.doc(`users/${ALICE_UID}/familyMembers/${BOB_UID}`).set({
+      ownerUid: ALICE_UID,
+      memberUid: BOB_UID,
+      memberName: "خواهر",
+      inviteCode: "ZZZZ9999",
+      joinedAt: now,
+    })
+  );
+
+  // Bob looks up exact invite code and joins Alice's familyMembers
+  await assertSucceeds(bobDb.doc(`familyInvites/${INVITE_CODE}`).get());
+  await assertSucceeds(
+    bobDb.doc(`users/${ALICE_UID}/familyMembers/${BOB_UID}`).set({
+      ownerUid: ALICE_UID,
+      memberUid: BOB_UID,
+      memberName: "خواهر",
+      inviteCode: INVITE_CODE,
+      joinedAt: now,
+    })
+  );
+
+  // Bob saves his private workspace link pointing to Alice
+  await assertSucceeds(
+    bobDb.doc(`users/${BOB_UID}/workspace/active`).set({
+      userId: BOB_UID,
+      activeOwnerUid: ALICE_UID,
+      ownerName: "سپهر",
+      inviteCode: INVITE_CODE,
+      updatedAt: now,
+    })
+  );
+
+  // Bob can now read Alice's settings & shifts and log/edit a shift with updatedByUid = BOB_UID
+  await assertSucceeds(bobDb.doc(`users/${ALICE_UID}/settings/profile`).get());
+  await assertSucceeds(bobDb.collection(`users/${ALICE_UID}/shifts`).get());
+  await assertSucceeds(
+    bobDb.doc(`users/${ALICE_UID}/shifts/1405-09-11`).set({
+      ...makeShift(ALICE_UID, "1405-09-11", "1405-09", 1405, 9, 11, false, "UNPAID_LEAVE", now),
+      substituteCost: 900000,
+      substituteName: "سارا",
+      updatedByUid: BOB_UID,
+    })
+  );
+
+  // Bob cannot spoof updatedByUid as Alice
+  await assertFails(
+    bobDb.doc(`users/${ALICE_UID}/shifts/1405-09-12`).set({
+      ...makeShift(ALICE_UID, "1405-09-12", "1405-09", 1405, 9, 12, false, "PRESENT", now),
+      updatedByUid: ALICE_UID,
+    })
+  );
+
+  // Bob cannot delete Alice's settings or invite code
+  await assertFails(bobDb.doc(`users/${ALICE_UID}/settings/profile`).delete());
+  await assertFails(bobDb.doc(`familyInvites/${INVITE_CODE}`).delete());
+
+  // Outsider Charlie is still denied everything on Alice's workspace
+  await assertFails(charlieDb.doc(`users/${ALICE_UID}/settings/profile`).get());
+  await assertFails(charlieDb.collection(`users/${ALICE_UID}/shifts`).get());
+  await assertFails(charlieDb.doc(`users/${BOB_UID}/workspace/active`).get());
+
+  // Alice revokes Bob's access -> Bob immediately loses read/write access
+  await assertSucceeds(aliceDb.doc(`users/${ALICE_UID}/familyMembers/${BOB_UID}`).delete());
+  await assertFails(bobDb.doc(`users/${ALICE_UID}/settings/profile`).get());
+  await assertFails(bobDb.collection(`users/${ALICE_UID}/shifts`).get());
+});
+

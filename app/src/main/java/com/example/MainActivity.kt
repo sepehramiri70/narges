@@ -138,8 +138,13 @@ private fun AppRoot() {
                 )
             } else {
                 key(user.uid) {
+                    val displayName = user.displayName
+                        ?.takeIf { it.isNotBlank() }
+                        ?: user.email?.substringBefore("@")
+                        ?: "عضو خانواده"
                     AuthenticatedAppShell(
                         currentUserId = user.uid,
+                        currentUserDisplayName = displayName,
                         userEmail = user.email,
                         onThemeChanged = { newStyle -> activeTheme = newStyle }
                     )
@@ -152,6 +157,7 @@ private fun AppRoot() {
 @Composable
 private fun AuthenticatedAppShell(
     currentUserId: String,
+    currentUserDisplayName: String,
     userEmail: String?,
     onThemeChanged: (AppThemeStyle) -> Unit
 ) {
@@ -172,6 +178,7 @@ private fun AuthenticatedAppShell(
                     repository = PayrollRepository(db),
                     localPrefs = prefs,
                     currentUserId = currentUserId,
+                    currentUserDisplayName = currentUserDisplayName,
                     onSettingsSynced = { synced ->
                         onThemeChanged(synced.resolvedTheme())
                         ReminderScheduler.syncSchedules(app, synced)
@@ -309,6 +316,12 @@ private fun AuthenticatedAppShell(
                                     textAlign = TextAlign.Center
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
+                                if (state.canLeaveSharedWorkspace) {
+                                    Button(onClick = viewModel::leaveSharedWorkspace) {
+                                        Text("بازگشت به فضای شخصی من")
+                                    }
+                                    Spacer(modifier = Modifier.height(10.dp))
+                                }
                                 Button(onClick = { signOut(credentialManager, scope) }) {
                                     Text("ورود مجدد با حساب گوگل")
                                 }
@@ -325,7 +338,8 @@ private fun AuthenticatedAppShell(
                                     onOpenDateEditor = { date -> editingDate = date },
                                     onOpenMultiDayLeave = { showMultiDayLeaveSheet = true },
                                     onOpenCalendar = { currentTab = AppTab.CALENDAR },
-                                    onOpenReports = { currentTab = AppTab.REPORTS }
+                                    onOpenReports = { currentTab = AppTab.REPORTS },
+                                    onOpenSettings = { currentTab = AppTab.SETTINGS }
                                 )
 
                                 AppTab.CALENDAR -> CalendarScreen(
@@ -353,6 +367,11 @@ private fun AuthenticatedAppShell(
                                         viewModel.updateTheme(style)
                                     },
                                     onCreateBackup = viewModel::createManualBackup,
+                                    onCreateOrRotateInvite = viewModel::createOrRotateInviteCode,
+                                    onDisableInvite = viewModel::disableInviteCode,
+                                    onJoinFamilyByCode = viewModel::joinFamilyWorkspace,
+                                    onLeaveSharedWorkspace = viewModel::leaveSharedWorkspace,
+                                    onRemoveFamilyMember = viewModel::removeFamilyMember,
                                     onRequestNotificationPermission = { requestNotificationPermissionIfNeeded() },
                                     onSignOut = { signOut(credentialManager, scope) },
                                     onMessage = viewModel::notifyMessage

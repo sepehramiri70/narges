@@ -43,6 +43,7 @@ enum class AppThemeStyle(
 data class CaregiverSettings(
     @DocumentId val id: String = "profile",
     val userId: String = "",
+    val updatedByUid: String = "",
     val caregiverName: String = "نرگس",
     val monthlyBaseSalary: Long = 15_000_000L,
     val fridayMultiplier: Double = 1.5,
@@ -64,6 +65,7 @@ data class CaregiverSettings(
 data class ShiftRecord(
     @DocumentId val id: String = "",
     val userId: String = "",
+    val updatedByUid: String = "",
     val dateKey: String = "",
     val yearMonth: String = "",
     val jalaliYear: Int = 1405,
@@ -90,11 +92,46 @@ data class ShiftRecord(
 data class BackupSnapshot(
     @DocumentId val id: String = "",
     val userId: String = "",
+    val updatedByUid: String = "",
     val label: String = "",
     val shiftCount: Long = 0L,
     val totalNetPayable: Long = 0L,
     val source: String = "AUTO",
     @ServerTimestamp val createdAt: Timestamp? = null
+)
+
+@Keep
+@IgnoreExtraProperties
+data class WorkspaceLink(
+    @DocumentId val id: String = "active",
+    val userId: String = "",
+    val activeOwnerUid: String = "",
+    val ownerName: String = "",
+    val inviteCode: String = "",
+    @ServerTimestamp val updatedAt: Timestamp? = null
+)
+
+@Keep
+@IgnoreExtraProperties
+data class FamilyInvite(
+    @DocumentId val id: String = "",
+    val ownerUid: String = "",
+    val ownerName: String = "",
+    val inviteCode: String = "",
+    val active: Boolean = true,
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+)
+
+@Keep
+@IgnoreExtraProperties
+data class FamilyMember(
+    @DocumentId val id: String = "",
+    val ownerUid: String = "",
+    val memberUid: String = "",
+    val memberName: String = "",
+    val inviteCode: String = "",
+    @ServerTimestamp val joinedAt: Timestamp? = null
 )
 
 data class DailyWageBreakdown(

@@ -67,7 +67,8 @@ fun DashboardScreen(
     onOpenDateEditor: (JalaliDate) -> Unit,
     onOpenMultiDayLeave: () -> Unit,
     onOpenCalendar: () -> Unit,
-    onOpenReports: () -> Unit
+    onOpenReports: () -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     val summary = state.summary
     val statusColors = LocalShiftStatusColors.current
@@ -104,7 +105,8 @@ fun DashboardScreen(
 
                     Surface(
                         color = statusColors.presentContainer,
-                        shape = RoundedCornerShape(50.dp)
+                        shape = RoundedCornerShape(50.dp),
+                        modifier = Modifier.clickable { onOpenSettings() }
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -117,8 +119,14 @@ fun DashboardScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
+                            val syncLabel = when {
+                                state.syncing -> "در حال همگام‌سازی..."
+                                state.sharedWorkspaceActive -> "مشترک • ${state.sharedOwnerName}"
+                                state.familyMembers.isNotEmpty() -> "اشتراک خانوادگی (${JalaliCalendar.toPersianDigits(state.familyMembers.size.toString())})"
+                                else -> "همگام ابری"
+                            }
                             Text(
-                                text = if (state.syncing) "در حال همگام‌سازی..." else "همگام ابری",
+                                text = syncLabel,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = statusColors.present
                             )

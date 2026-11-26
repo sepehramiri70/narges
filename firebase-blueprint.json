@@ -2,12 +2,16 @@
   "entities": {
     "CaregiverSettings": {
       "title": "CaregiverSettings",
-      "description": "User payroll configuration, caregiver profile, notification schedule, and theme preferences.",
+      "description": "Workspace payroll configuration, caregiver profile, notification schedule, and theme preferences.",
       "type": "object",
       "properties": {
         "userId": {
           "type": "string",
-          "description": "Owner Firebase Auth UID."
+          "description": "Workspace owner Firebase Auth UID."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Optional UID of the family member or owner who last updated this record."
         },
         "caregiverName": {
           "type": "string",
@@ -87,12 +91,16 @@
     },
     "ShiftRecord": {
       "title": "ShiftRecord",
-      "description": "Daily caregiver attendance, leave, Friday overtime, bonus, and penalty record keyed by Jalali date YYYY-MM-DD.",
+      "description": "Daily caregiver attendance, leave, Friday overtime, substitute cost, bonus, and penalty record keyed by Jalali date YYYY-MM-DD.",
       "type": "object",
       "properties": {
         "userId": {
           "type": "string",
-          "description": "Owner Firebase Auth UID."
+          "description": "Workspace owner Firebase Auth UID."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Optional UID of the family member or owner who last edited this shift."
         },
         "dateKey": {
           "type": "string",
@@ -182,7 +190,11 @@
       "properties": {
         "userId": {
           "type": "string",
-          "description": "Owner Firebase Auth UID."
+          "description": "Workspace owner Firebase Auth UID."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Optional UID of the family member or owner who triggered the backup."
         },
         "label": {
           "type": "string",
@@ -215,20 +227,143 @@
         "source",
         "createdAt"
       ]
+    },
+    "WorkspaceLink": {
+      "title": "WorkspaceLink",
+      "description": "Per-user pointer storing which family workspace owner UID is currently active for this signed-in user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Signed-in user Firebase Auth UID."
+        },
+        "activeOwnerUid": {
+          "type": "string",
+          "description": "Owner UID of the currently active workspace (own UID or shared family owner UID)."
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Display name of the shared workspace owner."
+        },
+        "inviteCode": {
+          "type": "string",
+          "description": "Invite code used to join the shared workspace (empty if personal)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "activeOwnerUid",
+        "ownerName",
+        "inviteCode",
+        "updatedAt"
+      ]
+    },
+    "FamilyMember": {
+      "title": "FamilyMember",
+      "description": "Authorized family member granted real-time read/write access to an owner's caregiver payroll workspace.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Workspace owner UID."
+        },
+        "memberUid": {
+          "type": "string",
+          "description": "Joined family member UID (matches document ID)."
+        },
+        "memberName": {
+          "type": "string",
+          "description": "Display name of the joined family member."
+        },
+        "inviteCode": {
+          "type": "string",
+          "description": "Active invite code validated during join."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on join."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "memberUid",
+        "memberName",
+        "inviteCode",
+        "joinedAt"
+      ]
+    },
+    "FamilyInvite": {
+      "title": "FamilyInvite",
+      "description": "Shareable 8-character invite code enabling family members with separate Google accounts to join an owner's workspace.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Workspace owner UID who created the invite."
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Display name shown to the invited family member."
+        },
+        "inviteCode": {
+          "type": "string",
+          "description": "Uppercase 8-character alphanumeric invite code (matches document ID)."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether this invite code currently accepts new joins."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create and update."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "ownerName",
+        "inviteCode",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
     "/users/{userId}/settings/{settingId}": {
       "schema": { "$ref": "#/entities/CaregiverSettings" },
-      "description": "Per-user payroll settings profile document (settingId = 'profile')."
+      "description": "Workspace payroll settings profile document (settingId = 'profile'), accessible to owner and approved family members."
     },
     "/users/{userId}/shifts/{shiftId}": {
       "schema": { "$ref": "#/entities/ShiftRecord" },
-      "description": "Per-user daily shift records keyed by Jalali YYYY-MM-DD."
+      "description": "Workspace daily shift records keyed by Jalali YYYY-MM-DD, accessible to owner and approved family members."
     },
     "/users/{userId}/backups/{backupId}": {
       "schema": { "$ref": "#/entities/BackupSnapshot" },
-      "description": "Per-user automatic and manual cloud backup history checkpoints."
+      "description": "Workspace automatic and manual cloud backup history checkpoints."
+    },
+    "/users/{userId}/workspace/{docId}": {
+      "schema": { "$ref": "#/entities/WorkspaceLink" },
+      "description": "Private user workspace link pointer (docId = 'active')."
+    },
+    "/users/{userId}/familyMembers/{memberId}": {
+      "schema": { "$ref": "#/entities/FamilyMember" },
+      "description": "Approved family members who can collaborate on this owner's caregiver payroll workspace."
+    },
+    "/familyInvites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/FamilyInvite" },
+      "description": "Invite codes created by workspace owners for family members to join with separate Google accounts."
     }
   }
 }
